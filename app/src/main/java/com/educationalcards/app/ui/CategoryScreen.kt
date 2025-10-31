@@ -127,7 +127,7 @@ fun CategoryScreen(
                 ) {
                     CardItem(
                         card = currentCard,
-                        onSpeakClick = { viewModel.speakCurrentCard() },
+                        onSpeakText = { text, language -> viewModel.speakText(text, language) },
                         modifier = Modifier.fillMaxSize()
                     )
                 }

@@ -95,6 +95,29 @@ class CardViewModel(application: Application) : AndroidViewModel(application) {
     }
     
     /**
+     * Произносит слово на указанном языке
+     * @param text текст для озвучки
+     * @param language код языка ("ru", "en", "es")
+     */
+    fun speakText(text: String, language: String) {
+        if (isTtsReady && text.isNotEmpty()) {
+            val locale = when (language) {
+                "ru" -> Locale("ru", "RU")
+                "en" -> Locale("en", "US")
+                "es" -> Locale("es", "ES")
+                else -> Locale("ru", "RU")
+            }
+            textToSpeech?.language = locale
+            textToSpeech?.speak(
+                text,
+                TextToSpeech.QUEUE_FLUSH,
+                null,
+                null
+            )
+        }
+    }
+    
+    /**
      * Переходит к следующей карточке
      */
     fun nextCard() {

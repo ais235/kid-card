@@ -4,25 +4,29 @@
       "name": "Собака",
       "image": "dog.png",
       "sound": "dog.mp3",
-      "en": "Dog"
+      "en": "Dog",
+      "es": "Perro"
     },
     {
       "name": "Кошка",
       "image": "cat.png",
       "sound": "cat.mp3",
-      "en": "Cat"
+      "en": "Cat",
+      "es": "Gato"
     },
     {
       "name": "Лев",
       "image": "lion.png",
       "sound": "lion.mp3",
-      "en": "Lion"
+      "en": "Lion",
+      "es": "León"
     },
     {
       "name": "Слон",
       "image": "elephant.png",
       "sound": "elephant.mp3",
-      "en": "Elephant"
+      "en": "Elephant",
+      "es": "Elefante"
     }
   ],
   "food": [
@@ -30,19 +34,22 @@
       "name": "Яблоко",
       "image": "apple.png",
       "sound": "apple.mp3",
-      "en": "Apple"
+      "en": "Apple",
+      "es": "Manzana"
     },
     {
       "name": "Бананы",
       "image": "banana.png",
       "sound": "banana.mp3",
-      "en": "Banana"
+      "en": "Banana",
+      "es": "Plátano"
     },
     {
       "name": "Морковь",
       "image": "carrot.png",
       "sound": "carrot.mp3",
-      "en": "Carrot"
+      "en": "Carrot",
+      "es": "Zanahoria"
     }
   ],
   "furniture": [
@@ -50,19 +57,22 @@
       "name": "Стол",
       "image": "table.png",
       "sound": "table.mp3",
-      "en": "Table"
+      "en": "Table",
+      "es": "Mesa"
     },
     {
       "name": "Стул",
       "image": "chair.png",
       "sound": "chair.mp3",
-      "en": "Chair"
+      "en": "Chair",
+      "es": "Silla"
     },
     {
       "name": "Кровать",
       "image": "bed.png",
       "sound": "bed.mp3",
-      "en": "Bed"
+      "en": "Bed",
+      "es": "Cama"
     }
   ],
   "transport": [
@@ -70,19 +80,22 @@
       "name": "Машина",
       "image": "car.png",
       "sound": "car.mp3",
-      "en": "Car"
+      "en": "Car",
+      "es": "Coche"
     },
     {
       "name": "Самолёт",
       "image": "airplane.png",
       "sound": "airplane.mp3",
-      "en": "Airplane"
+      "en": "Airplane",
+      "es": "Avión"
     },
     {
       "name": "Поезд",
       "image": "train.png",
       "sound": "train.mp3",
-      "en": "Train"
+      "en": "Train",
+      "es": "Tren"
     }
   ],
   "toys": [
@@ -90,19 +103,22 @@
       "name": "Мяч",
       "image": "ball.png",
       "sound": "ball.mp3",
-      "en": "Ball"
+      "en": "Ball",
+      "es": "Pelota"
     },
     {
       "name": "Кукла",
       "image": "doll.png",
       "sound": "doll.mp3",
-      "en": "Doll"
+      "en": "Doll",
+      "es": "Muñeca"
     },
     {
       "name": "Машинка",
       "image": "toy_car.png",
       "sound": "toy_car.mp3",
-      "en": "Toy Car"
+      "en": "Toy Car",
+      "es": "Cochecito"
     }
   ]
 }

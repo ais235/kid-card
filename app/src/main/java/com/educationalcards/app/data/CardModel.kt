@@ -5,13 +5,15 @@ package com.educationalcards.app.data
  * @param name название на русском языке
  * @param image имя файла изображения (должен быть в assets/images/)
  * @param sound имя файла звука (для будущих расширений)
- * @param en название на английском (для будущих расширений)
+ * @param en название на английском
+ * @param es название на испанском
  */
 data class CardModel(
     val name: String,
     val image: String,
     val sound: String? = null,
-    val en: String? = null
+    val en: String? = null,
+    val es: String? = null
 )
 
 /**
