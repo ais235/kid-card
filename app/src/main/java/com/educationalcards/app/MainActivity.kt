@@ -60,7 +60,7 @@ class MainActivity : ComponentActivity() {
                             val categoryKey = backStackEntry.arguments?.getString("categoryKey") ?: ""
                             
                             // Находим категорию по ключу
-                            val category = viewModel.categories.value.find { it.category == categoryKey }
+                            val category = viewModel.categories.find { it.category == categoryKey }
                             
                             if (category != null) {
                                 CategoryScreen(
