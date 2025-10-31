@@ -128,6 +128,7 @@ fun CategoryScreen(
                     CardItem(
                         card = currentCard,
                         onSpeakText = { text, language -> viewModel.speakText(text, language) },
+                        onPlaySound = { viewModel.playAnimalSound(currentCard) },
                         modifier = Modifier.fillMaxSize()
                     )
                 }

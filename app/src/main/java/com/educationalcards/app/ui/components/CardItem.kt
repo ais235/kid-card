@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,11 +27,13 @@ import com.educationalcards.app.data.CardModel
  * Компонент для отображения одной карточки
  * @param card модель карточки для отображения
  * @param onSpeakText callback при нажатии на слово (text, language)
+ * @param onPlaySound callback при нажатии на кнопку воспроизведения звука животного
  */
 @Composable
 fun CardItem(
     card: CardModel,
     onSpeakText: (String, String) -> Unit,
+    onPlaySound: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     
@@ -53,25 +57,53 @@ fun CardItem(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(24.dp),
+                    .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // Изображение карточки (больше и без анимации)
+                // Верхняя часть: кнопка звука (если есть)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(60.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (card.sound != null) {
+                        Button(
+                            onClick = onPlaySound,
+                            modifier = Modifier
+                                .size(56.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF9C27B0)
+                            ),
+                            contentPadding = PaddingValues(0.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.VolumeUp,
+                                contentDescription = "Звук животного",
+                                modifier = Modifier.size(32.dp),
+                                tint = Color.White
+                            )
+                        }
+                    }
+                }
+                
+                // Изображение карточки (выше и больше)
                 CardImage(
                     imageName = card.image,
                     modifier = Modifier
-                        .fillMaxWidth(0.9f)
-                        .fillMaxHeight(0.65f)
+                        .fillMaxWidth(0.95f)
+                        .weight(1f)
                 )
                 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(16.dp))
                 
-                // Три языка в ряд
-                Row(
+                // Три языка в столбик
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     // Русский
                     LanguageText(
@@ -94,6 +126,8 @@ fun CardItem(
                         onClick = { card.es?.let { onSpeakText(it, "es") } }
                     )
                 }
+                
+                Spacer(modifier = Modifier.height(8.dp))
             }
         }
     }

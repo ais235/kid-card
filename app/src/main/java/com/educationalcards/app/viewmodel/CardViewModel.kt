@@ -1,6 +1,7 @@
 package com.educationalcards.app.viewmodel
 
 import android.app.Application
+import android.media.MediaPlayer
 import android.speech.tts.TextToSpeech
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +22,7 @@ class CardViewModel(application: Application) : AndroidViewModel(application) {
     
     private val repository = CardRepository(application.applicationContext)
     private var textToSpeech: TextToSpeech? = null
+    private var mediaPlayer: MediaPlayer? = null
     
     // Состояние для списка категорий
     var categories by mutableStateOf<List<CategoryData>>(emptyList())
@@ -151,12 +153,53 @@ class CardViewModel(application: Application) : AndroidViewModel(application) {
     }
     
     /**
+     * Воспроизводит звук животного из assets
+     * @param card карточка со звуковым файлом
+     */
+    fun playAnimalSound(card: CardModel) {
+        card.sound?.let { soundFile ->
+            try {
+                // Останавливаем предыдущий звук если играет
+                mediaPlayer?.release()
+                
+                // Создаем новый MediaPlayer
+                mediaPlayer = MediaPlayer()
+                
+                // Загружаем файл из assets
+                val assetFileDescriptor = getApplication<Application>()
+                    .assets.openFd("sounds/$soundFile")
+                
+                mediaPlayer?.setDataSource(
+                    assetFileDescriptor.fileDescriptor,
+                    assetFileDescriptor.startOffset,
+                    assetFileDescriptor.length
+                )
+                
+                assetFileDescriptor.close()
+                
+                // Подготавливаем и воспроизводим
+                mediaPlayer?.prepare()
+                mediaPlayer?.start()
+                
+                // Освобождаем ресурсы после воспроизведения
+                mediaPlayer?.setOnCompletionListener {
+                    it.release()
+                }
+            } catch (e: Exception) {
+                // Если файл не найден или ошибка воспроизведения
+                e.printStackTrace()
+            }
+        }
+    }
+    
+    /**
      * Очистка ресурсов при уничтожении ViewModel
      */
     override fun onCleared() {
         super.onCleared()
         textToSpeech?.stop()
         textToSpeech?.shutdown()
+        mediaPlayer?.release()
     }
 }
 
