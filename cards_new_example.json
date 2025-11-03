@@ -1,0 +1,583 @@
+{
+  "version": "2.0",
+  "settings": {
+    "available_languages": [
+      {"code": "ru", "name": "Русский", "native": "Русский"},
+      {"code": "en", "name": "Английский", "native": "English"},
+      {"code": "es", "name": "Испанский", "native": "Español"},
+      {"code": "fr", "name": "Французский", "native": "Français"},
+      {"code": "de", "name": "Немецкий", "native": "Deutsch"},
+      {"code": "it", "name": "Итальянский", "native": "Italiano"},
+      {"code": "tr", "name": "Турецкий", "native": "Türkçe"},
+      {"code": "ar", "name": "Арабский", "native": "العربية"},
+      {"code": "he", "name": "Иврит", "native": "עברית"},
+      {"code": "hy", "name": "Армянский", "native": "Հայերեն"},
+      {"code": "ka", "name": "Грузинский", "native": "ქართული"},
+      {"code": "pt", "name": "Португальский", "native": "Português"},
+      {"code": "pl", "name": "Польский", "native": "Polski"},
+      {"code": "cs", "name": "Чешский", "native": "Čeština"},
+      {"code": "sr", "name": "Сербский", "native": "Српски"},
+      {"code": "kk", "name": "Казахский", "native": "Қазақша"}
+    ],
+    "default_card_languages": ["ru", "en", "es"],
+    "default_interface_language": "ru"
+  },
+  "categories": [
+    {
+      "id": "animals",
+      "key": "animals",
+      "icon": "categories/animals_main.png",
+      "translations": {
+        "ru": "Животные",
+        "en": "Animals",
+        "es": "Animales",
+        "fr": "Animaux",
+        "de": "Tiere",
+        "it": "Animali",
+        "tr": "Hayvanlar",
+        "ar": "الحيوانات",
+        "he": "חיות",
+        "hy": "Կենդանիներ",
+        "ka": "ცხოველები",
+        "pt": "Animais",
+        "pl": "Zwierzęta",
+        "cs": "Zvířata",
+        "sr": "Животиње",
+        "kk": "Жануарлар"
+      },
+      "has_subcategories": true,
+      "subcategories": [
+        {
+          "id": "domestic_animals",
+          "key": "domestic_animals",
+          "icon": "subcategories/domestic_animals.png",
+          "translations": {
+            "ru": "Домашние животные",
+            "en": "Domestic Animals",
+            "es": "Animales Domésticos",
+            "fr": "Animaux Domestiques",
+            "de": "Haustiere",
+            "it": "Animali Domestici"
+          },
+          "cards": [
+            {
+              "id": "dog",
+              "image": "animals/dog.png",
+              "sound": "animals/dog_sound.mp3",
+              "translations": {
+                "ru": "Собака",
+                "en": "Dog",
+                "es": "Perro",
+                "fr": "Chien",
+                "de": "Hund",
+                "it": "Cane",
+                "tr": "Köpek",
+                "ar": "كلب",
+                "he": "כלב",
+                "hy": "Շուն",
+                "ka": "ძაღლი",
+                "pt": "Cachorro",
+                "pl": "Pies",
+                "cs": "Pes",
+                "sr": "Пас",
+                "kk": "Ит"
+              }
+            },
+            {
+              "id": "cat",
+              "image": "animals/cat.png",
+              "sound": "animals/cat_sound.mp3",
+              "translations": {
+                "ru": "Кошка",
+                "en": "Cat",
+                "es": "Gato",
+                "fr": "Chat",
+                "de": "Katze",
+                "it": "Gatto",
+                "tr": "Kedi",
+                "ar": "قطة",
+                "he": "חתול",
+                "hy": "Կատու",
+                "ka": "კატა",
+                "pt": "Gato",
+                "pl": "Kot",
+                "cs": "Kočka",
+                "sr": "Мачка",
+                "kk": "Мысық"
+              }
+            },
+            {
+              "id": "hamster",
+              "image": "animals/hamster.png",
+              "translations": {
+                "ru": "Хомяк",
+                "en": "Hamster",
+                "es": "Hámster",
+                "fr": "Hamster",
+                "de": "Hamster",
+                "it": "Criceto"
+              }
+            },
+            {
+              "id": "parrot",
+              "image": "animals/parrot.png",
+              "sound": "animals/parrot_sound.mp3",
+              "translations": {
+                "ru": "Попугай",
+                "en": "Parrot",
+                "es": "Loro",
+                "fr": "Perroquet",
+                "de": "Papagei",
+                "it": "Pappagallo"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wild_animals",
+          "key": "wild_animals",
+          "icon": "subcategories/wild_animals.png",
+          "translations": {
+            "ru": "Дикие животные",
+            "en": "Wild Animals",
+            "es": "Animales Salvajes",
+            "fr": "Animaux Sauvages",
+            "de": "Wilde Tiere",
+            "it": "Animali Selvatici"
+          },
+          "cards": [
+            {
+              "id": "lion",
+              "image": "animals/lion.png",
+              "sound": "animals/lion_sound.mp3",
+              "translations": {
+                "ru": "Лев",
+                "en": "Lion",
+                "es": "León",
+                "fr": "Lion",
+                "de": "Löwe",
+                "it": "Leone"
+              }
+            },
+            {
+              "id": "tiger",
+              "image": "animals/tiger.png",
+              "sound": "animals/tiger_sound.mp3",
+              "translations": {
+                "ru": "Тигр",
+                "en": "Tiger",
+                "es": "Tigre",
+                "fr": "Tigre",
+                "de": "Tiger",
+                "it": "Tigre"
+              }
+            },
+            {
+              "id": "bear",
+              "image": "animals/bear.png",
+              "sound": "animals/bear_sound.mp3",
+              "translations": {
+                "ru": "Медведь",
+                "en": "Bear",
+                "es": "Oso",
+                "fr": "Ours",
+                "de": "Bär",
+                "it": "Orso"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tropical_animals",
+          "key": "tropical_animals",
+          "icon": "subcategories/tropical_animals.png",
+          "translations": {
+            "ru": "Животные тёплых стран",
+            "en": "Tropical Animals",
+            "es": "Animales Tropicales"
+          },
+          "cards": [
+            {
+              "id": "elephant",
+              "image": "animals/elephant.png",
+              "sound": "animals/elephant_sound.mp3",
+              "translations": {
+                "ru": "Слон",
+                "en": "Elephant",
+                "es": "Elefante",
+                "fr": "Éléphant",
+                "de": "Elefant",
+                "it": "Elefante"
+              }
+            },
+            {
+              "id": "giraffe",
+              "image": "animals/giraffe.png",
+              "translations": {
+                "ru": "Жираф",
+                "en": "Giraffe",
+                "es": "Jirafa",
+                "fr": "Girafe",
+                "de": "Giraffe",
+                "it": "Giraffa"
+              }
+            }
+          ]
+        },
+        {
+          "id": "water_animals",
+          "key": "water_animals",
+          "icon": "subcategories/water_animals.png",
+          "translations": {
+            "ru": "Водный мир",
+            "en": "Water Animals",
+            "es": "Animales Acuáticos"
+          },
+          "cards": [
+            {
+              "id": "dolphin",
+              "image": "animals/dolphin.png",
+              "sound": "animals/dolphin_sound.mp3",
+              "translations": {
+                "ru": "Дельфин",
+                "en": "Dolphin",
+                "es": "Delfín"
+              }
+            }
+          ]
+        },
+        {
+          "id": "birds",
+          "key": "birds",
+          "icon": "subcategories/birds.png",
+          "translations": {
+            "ru": "Птицы",
+            "en": "Birds",
+            "es": "Pájaros"
+          },
+          "cards": [
+            {
+              "id": "sparrow",
+              "image": "animals/sparrow.png",
+              "translations": {
+                "ru": "Воробей",
+                "en": "Sparrow",
+                "es": "Gorrión"
+              }
+            }
+          ]
+        },
+        {
+          "id": "insects",
+          "key": "insects",
+          "icon": "subcategories/insects.png",
+          "translations": {
+            "ru": "Насекомые",
+            "en": "Insects",
+            "es": "Insectos"
+          },
+          "cards": [
+            {
+              "id": "butterfly",
+              "image": "animals/butterfly.png",
+              "translations": {
+                "ru": "Бабочка",
+                "en": "Butterfly",
+                "es": "Mariposa"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "animals_countries",
+      "key": "animals_countries",
+      "icon": "categories/animals_countries_main.png",
+      "translations": {
+        "ru": "Животные разных стран",
+        "en": "Animals of Different Countries",
+        "es": "Animales de Diferentes Países"
+      },
+      "has_subcategories": true,
+      "subcategories": [
+        {
+          "id": "animals_usa_canada",
+          "key": "animals_usa_canada",
+          "icon": "flags/usa_canada.png",
+          "translations": {
+            "ru": "США, Канада",
+            "en": "USA, Canada",
+            "es": "EE.UU., Canadá"
+          },
+          "cards": [
+            {
+              "id": "bison",
+              "image": "animals_countries/bison.png",
+              "translations": {
+                "ru": "Бизон",
+                "en": "Bison",
+                "es": "Bisonte"
+              }
+            },
+            {
+              "id": "raccoon",
+              "image": "animals_countries/raccoon.png",
+              "translations": {
+                "ru": "Енот",
+                "en": "Raccoon",
+                "es": "Mapache"
+              }
+            }
+          ]
+        },
+        {
+          "id": "animals_russia",
+          "key": "animals_russia",
+          "icon": "flags/russia.png",
+          "translations": {
+            "ru": "Россия",
+            "en": "Russia",
+            "es": "Rusia"
+          },
+          "cards": [
+            {
+              "id": "brown_bear",
+              "image": "animals_countries/brown_bear.png",
+              "translations": {
+                "ru": "Бурый медведь",
+                "en": "Brown Bear",
+                "es": "Oso Pardo"
+              }
+            },
+            {
+              "id": "amur_tiger",
+              "image": "animals_countries/amur_tiger.png",
+              "translations": {
+                "ru": "Амурский тигр",
+                "en": "Amur Tiger",
+                "es": "Tigre de Amur"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "key": "food",
+      "icon": "categories/food_main.png",
+      "translations": {
+        "ru": "Еда",
+        "en": "Food",
+        "es": "Comida"
+      },
+      "has_subcategories": true,
+      "subcategories": [
+        {
+          "id": "fruits",
+          "key": "fruits",
+          "icon": "subcategories/fruits.png",
+          "translations": {
+            "ru": "Фрукты",
+            "en": "Fruits",
+            "es": "Frutas"
+          },
+          "cards": [
+            {
+              "id": "apple",
+              "image": "food/apple.png",
+              "translations": {
+                "ru": "Яблоко",
+                "en": "Apple",
+                "es": "Manzana",
+                "fr": "Pomme",
+                "de": "Apfel",
+                "it": "Mela"
+              }
+            },
+            {
+              "id": "banana",
+              "image": "food/banana.png",
+              "translations": {
+                "ru": "Банан",
+                "en": "Banana",
+                "es": "Plátano",
+                "fr": "Banane",
+                "de": "Banane",
+                "it": "Banana"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transport",
+      "key": "transport",
+      "icon": "categories/transport_main.png",
+      "translations": {
+        "ru": "Транспорт",
+        "en": "Transport",
+        "es": "Transporte"
+      },
+      "has_subcategories": true,
+      "subcategories": [
+        {
+          "id": "city_transport",
+          "key": "city_transport",
+          "icon": "subcategories/city_transport.png",
+          "translations": {
+            "ru": "Городской",
+            "en": "City Transport",
+            "es": "Transporte Urbano"
+          },
+          "cards": [
+            {
+              "id": "bus",
+              "image": "transport/bus.png",
+              "translations": {
+                "ru": "Автобус",
+                "en": "Bus",
+                "es": "Autobús"
+              }
+            },
+            {
+              "id": "tram",
+              "image": "transport/tram.png",
+              "translations": {
+                "ru": "Трамвай",
+                "en": "Tram",
+                "es": "Tranvía"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "colors",
+      "key": "colors",
+      "icon": "categories/colors_main.png",
+      "translations": {
+        "ru": "Цвета",
+        "en": "Colors",
+        "es": "Colores"
+      },
+      "has_subcategories": false,
+      "cards": [
+        {
+          "id": "red",
+          "image": "colors/red.png",
+          "translations": {
+            "ru": "Красный",
+            "en": "Red",
+            "es": "Rojo",
+            "fr": "Rouge",
+            "de": "Rot",
+            "it": "Rosso"
+          }
+        },
+        {
+          "id": "blue",
+          "image": "colors/blue.png",
+          "translations": {
+            "ru": "Синий",
+            "en": "Blue",
+            "es": "Azul",
+            "fr": "Bleu",
+            "de": "Blau",
+            "it": "Blu"
+          }
+        },
+        {
+          "id": "green",
+          "image": "colors/green.png",
+          "translations": {
+            "ru": "Зелёный",
+            "en": "Green",
+            "es": "Verde",
+            "fr": "Vert",
+            "de": "Grün",
+            "it": "Verde"
+          }
+        },
+        {
+          "id": "yellow",
+          "image": "colors/yellow.png",
+          "translations": {
+            "ru": "Жёлтый",
+            "en": "Yellow",
+            "es": "Amarillo",
+            "fr": "Jaune",
+            "de": "Gelb",
+            "it": "Giallo"
+          }
+        }
+      ]
+    },
+    {
+      "id": "car_brands",
+      "key": "car_brands",
+      "icon": "categories/car_brands_main.png",
+      "translations": {
+        "ru": "Марки машин",
+        "en": "Car Brands",
+        "es": "Marcas de Coches"
+      },
+      "has_subcategories": false,
+      "cards": [
+        {
+          "id": "toyota",
+          "image": "car_brands/toyota.png",
+          "translations": {
+            "ru": "Toyota",
+            "en": "Toyota",
+            "es": "Toyota"
+          }
+        },
+        {
+          "id": "bmw",
+          "image": "car_brands/bmw.png",
+          "translations": {
+            "ru": "BMW",
+            "en": "BMW",
+            "es": "BMW"
+          }
+        }
+      ]
+    },
+    {
+      "id": "professions",
+      "key": "professions",
+      "icon": "categories/professions_main.png",
+      "translations": {
+        "ru": "Профессии",
+        "en": "Professions",
+        "es": "Profesiones"
+      },
+      "has_subcategories": false,
+      "cards": [
+        {
+          "id": "doctor",
+          "image": "professions/doctor.png",
+          "translations": {
+            "ru": "Врач",
+            "en": "Doctor",
+            "es": "Doctor"
+          }
+        },
+        {
+          "id": "teacher",
+          "image": "professions/teacher.png",
+          "translations": {
+            "ru": "Учитель",
+            "en": "Teacher",
+            "es": "Profesor"
+          }
+        }
+      ]
+    }
+  ]
+}
+
