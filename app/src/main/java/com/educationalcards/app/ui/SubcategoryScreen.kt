@@ -1,0 +1,130 @@
+package com.educationalcards.app.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import com.educationalcards.app.data.SubcategoryData
+import com.educationalcards.app.viewmodel.CardViewModel
+import coil.compose.AsyncImage
+
+/**
+ * Экран подкатегорий
+ * Отображает подкатегории в сетке 3 строки × 2 колонки
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SubcategoryScreen(
+    categoryKey: String,
+    viewModel: CardViewModel,
+    navController: NavController
+) {
+    val category by viewModel.currentCategory.collectAsState()
+    val interfaceLanguage by viewModel.interfaceLanguage.collectAsState()
+    
+    // Загрузить категорию при запуске экрана
+    LaunchedEffect(categoryKey) {
+        viewModel.loadCategory(categoryKey)
+    }
+    
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        category?.translations?.get(interfaceLanguage)
+                            ?: category?.key ?: "Категория"
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Назад")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            )
+        }
+    ) { paddingValues ->
+        // Сетка подкатегорий 3×2
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2), // 2 колонки
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            category?.subcategories?.let { subcategories ->
+                items(subcategories) { subcategory ->
+                    SubcategoryCard(
+                        subcategory = subcategory,
+                        interfaceLanguage = interfaceLanguage,
+                        onClick = {
+                            navController.navigate("cards/$categoryKey/${subcategory.key}")
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Карточка подкатегории
+ */
+@Composable
+fun SubcategoryCard(
+    subcategory: SubcategoryData,
+    interfaceLanguage: String,
+    onClick: () -> Unit
+) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(1f), // Квадратная карточка
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            // Иконка подкатегории
+            AsyncImage(
+                model = "file:///android_asset/${subcategory.icon}",
+                contentDescription = subcategory.translations[interfaceLanguage],
+                modifier = Modifier
+                    .size(80.dp)
+                    .padding(bottom = 8.dp)
+            )
+            
+            // Название подкатегории на языке интерфейса
+            Text(
+                text = subcategory.translations[interfaceLanguage]
+                    ?: subcategory.translations["ru"]
+                    ?: subcategory.key,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+

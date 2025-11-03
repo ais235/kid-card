@@ -1,89 +1,92 @@
 package com.educationalcards.app.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.educationalcards.app.data.CategoryData
 import com.educationalcards.app.viewmodel.CardViewModel
 
 /**
  * Главный экран приложения
- * Отображает сетку категорий карточек
+ * Отображает сетку категорий карточек (3 строки × 2 колонки)
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
-    viewModel: CardViewModel = viewModel(),
-    onCategoryClick: (CategoryData) -> Unit
+    viewModel: CardViewModel,
+    navController: NavController
 ) {
-    val categories = viewModel.categories
+    val categories by viewModel.categories.collectAsState()
+    val interfaceLanguage by viewModel.interfaceLanguage.collectAsState()
+    
+    // Загрузить категории при запуске экрана
+    LaunchedEffect(Unit) {
+        viewModel.loadAllCategories()
+    }
     
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "Развивающие карточки",
-                            fontSize = 28.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            textAlign = TextAlign.Center
-                        )
+                title = { Text("Развивающие карточки") },
+                actions = {
+                    // Кнопка настроек (шестеренка)
+                    IconButton(onClick = { navController.navigate("settings") }) {
+                        Icon(Icons.Default.Settings, contentDescription = "Настройки")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFFFF6B6B),
-                    titleContentColor = Color.White
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             )
         }
     ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color(0xFFF5F5F5))
-                .padding(paddingValues)
-        ) {
-            if (categories.isEmpty()) {
-                // Показываем индикатор загрузки пока категории загружаются
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center),
-                    color = Color(0xFFFF6B6B)
-                )
-            } else {
-                // Сетка категорий (2 колонки)
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
-                    contentPadding = PaddingValues(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    items(categories) { category ->
-                        CategoryCard(
-                            category = category,
-                            onClick = { onCategoryClick(category) }
-                        )
-                    }
+        if (categories.isEmpty()) {
+            // Показываем индикатор загрузки пока категории загружаются
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        } else {
+            // Сетка категорий (3 строки × 2 колонки)
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2), // 2 колонки
+                contentPadding = PaddingValues(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                items(categories) { category ->
+                    CategoryCard(
+                        category = category,
+                        interfaceLanguage = interfaceLanguage,
+                        onClick = {
+                            // Если есть подкатегории - переход на экран подкатегорий
+                            // Если нет - переход напрямую на экран карточек
+                            if (category.hasSubcategories) {
+                                navController.navigate("subcategory/${category.key}")
+                            } else {
+                                navController.navigate("cards/${category.key}")
+                            }
+                        }
+                    )
                 }
             }
         }
@@ -93,47 +96,48 @@ fun MainScreen(
 /**
  * Карточка категории для главного экрана
  * @param category данные категории
+ * @param interfaceLanguage код языка интерфейса
  * @param onClick callback при нажатии
  */
 @Composable
 fun CategoryCard(
     category: CategoryData,
+    interfaceLanguage: String,
     onClick: () -> Unit
 ) {
-    // Цвета для разных категорий (пастельные тона)
-    val colors = mapOf(
-        "animals" to Color(0xFFFFB3BA),
-        "food" to Color(0xFFFFDFBA),
-        "furniture" to Color(0xFFFFF4BA),
-        "transport" to Color(0xFFBAFFC9),
-        "toys" to Color(0xFFBAE1FF)
-    )
-    
-    val cardColor = colors[category.category] ?: Color(0xFFFFE5E5)
-    
     Card(
+        onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(180.dp)
-            .clickable { onClick() },
-        shape = RoundedCornerShape(24.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = cardColor
-        )
+            .aspectRatio(1f), // Квадратная карточка
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
+            // Иконка категории
+            AsyncImage(
+                model = "file:///android_asset/${category.icon}",
+                contentDescription = category.translations[interfaceLanguage],
+                modifier = Modifier
+                    .size(80.dp)
+                    .padding(bottom = 8.dp)
+            )
+            
+            // Название категории на языке интерфейса
             Text(
-                text = category.displayName,
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold,
-                color = Color(0xFF333333),
-                textAlign = TextAlign.Center
+                text = category.translations[interfaceLanguage]
+                    ?: category.translations["ru"]
+                    ?: category.key,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
 }
-

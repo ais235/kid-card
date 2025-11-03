@@ -13,13 +13,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.educationalcards.app.data.CategoryData
-import com.educationalcards.app.ui.CategoryScreen
-import com.educationalcards.app.ui.MainScreen
+import com.educationalcards.app.ui.*
 import com.educationalcards.app.viewmodel.CardViewModel
 
 /**
- * Главная Activity приложения
+ * Главная Activity приложения (версия 2.0)
  * Использует Navigation Compose для навигации между экранами
  */
 class MainActivity : ComponentActivity() {
@@ -40,38 +38,90 @@ class MainActivity : ComponentActivity() {
                         navController = navController,
                         startDestination = "main"
                     ) {
-                        // Главный экран с категориями
+                        // Главный экран с категориями (сетка 3×2)
                         composable("main") {
                             MainScreen(
                                 viewModel = viewModel,
-                                onCategoryClick = { category ->
-                                    // Переход на экран категории через ключ категории
-                                    navController.navigate("category/${category.category}")
-                                }
+                                navController = navController
                             )
                         }
                         
-                        // Экран категории с карточками
+                        // Экран настроек
+                        composable("settings") {
+                            SettingsScreen(
+                                viewModel = viewModel,
+                                navController = navController
+                            )
+                        }
+                        
+                        // Экран подкатегорий (сетка 3×2)
                         composable(
-                            route = "category/{categoryKey}",
-                            arguments = listOf(navArgument("categoryKey") { type = NavType.StringType })
+                            route = "subcategory/{categoryKey}",
+                            arguments = listOf(
+                                navArgument("categoryKey") { type = NavType.StringType }
+                            )
                         ) { backStackEntry ->
-                            // Получаем ключ категории из аргументов
                             val categoryKey = backStackEntry.arguments?.getString("categoryKey") ?: ""
-                            
-                            // Находим категорию по ключу
-                            val category = viewModel.categories.find { it.category == categoryKey }
-                            
-                            if (category != null) {
-                                CategoryScreen(
-                                    category = category,
-                                    onBackClick = { navController.popBackStack() },
-                                    viewModel = viewModel
-                                )
-                            } else {
-                                // Если категория не найдена, возвращаемся назад
-                                navController.popBackStack()
-                            }
+                            SubcategoryScreen(
+                                categoryKey = categoryKey,
+                                viewModel = viewModel,
+                                navController = navController
+                            )
+                        }
+                        
+                        // Экран списка карточек без подкатегории (сетка 3×2)
+                        composable(
+                            route = "cards/{categoryKey}",
+                            arguments = listOf(
+                                navArgument("categoryKey") { type = NavType.StringType }
+                            )
+                        ) { backStackEntry ->
+                            val categoryKey = backStackEntry.arguments?.getString("categoryKey") ?: ""
+                            CategoryScreen(
+                                categoryKey = categoryKey,
+                                subcategoryKey = null,
+                                viewModel = viewModel,
+                                navController = navController
+                            )
+                        }
+                        
+                        // Экран списка карточек с подкатегорией (сетка 3×2)
+                        composable(
+                            route = "cards/{categoryKey}/{subcategoryKey}",
+                            arguments = listOf(
+                                navArgument("categoryKey") { type = NavType.StringType },
+                                navArgument("subcategoryKey") { type = NavType.StringType }
+                            )
+                        ) { backStackEntry ->
+                            val categoryKey = backStackEntry.arguments?.getString("categoryKey") ?: ""
+                            val subcategoryKey = backStackEntry.arguments?.getString("subcategoryKey")
+                            CategoryScreen(
+                                categoryKey = categoryKey,
+                                subcategoryKey = subcategoryKey,
+                                viewModel = viewModel,
+                                navController = navController
+                            )
+                        }
+                        
+                        // Экран полноэкранного просмотра карточки
+                        composable(
+                            route = "card_detail/{categoryKey}/{subcategoryKey}/{cardIndex}",
+                            arguments = listOf(
+                                navArgument("categoryKey") { type = NavType.StringType },
+                                navArgument("subcategoryKey") { type = NavType.StringType },
+                                navArgument("cardIndex") { type = NavType.IntType }
+                            )
+                        ) { backStackEntry ->
+                            val categoryKey = backStackEntry.arguments?.getString("categoryKey") ?: ""
+                            val subcategoryKey = backStackEntry.arguments?.getString("subcategoryKey")
+                            val cardIndex = backStackEntry.arguments?.getInt("cardIndex") ?: 0
+                            CardDetailScreen(
+                                categoryKey = categoryKey,
+                                subcategoryKey = subcategoryKey,
+                                cardIndex = cardIndex,
+                                viewModel = viewModel,
+                                navController = navController
+                            )
                         }
                     }
                 }
@@ -79,4 +129,3 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
