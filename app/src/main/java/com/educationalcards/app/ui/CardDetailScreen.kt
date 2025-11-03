@@ -42,10 +42,9 @@ fun CardDetailScreen(
     // Правильная обработка subcategoryKey: "null" -> null
     val actualSubcategoryKey = if (subcategoryKey == "null") null else subcategoryKey
     
-    // Загрузить карточки при запуске экрана
-    LaunchedEffect(categoryKey, actualSubcategoryKey) {
-        viewModel.loadCards(categoryKey, actualSubcategoryKey)
-        viewModel.setCurrentCardIndex(cardIndex)
+    // Загрузить карточки и установить индекс при запуске экрана
+    LaunchedEffect(categoryKey, actualSubcategoryKey, cardIndex) {
+        viewModel.loadCardsAndSetIndex(categoryKey, actualSubcategoryKey, cardIndex)
     }
     
     // Сброс индекса при выходе из экрана
@@ -55,7 +54,25 @@ fun CardDetailScreen(
         }
     }
     
-    val currentCard = cards.getOrNull(currentCardIndex)
+    // Проверка корректности индекса
+    val safeCardIndex = if (cards.isNotEmpty() && currentCardIndex < cards.size) {
+        currentCardIndex
+    } else {
+        0
+    }
+    
+    val currentCard = cards.getOrNull(safeCardIndex)
+    
+    // Если карточек нет, показываем сообщение
+    if (cards.isEmpty()) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Карточки не найдены")
+        }
+        return
+    }
     
     Scaffold(
         topBar = {
@@ -172,7 +189,7 @@ fun CardDetailScreen(
                     horizontalArrangement = Arrangement.Center
                 ) {
                     cards.indices.forEach { index ->
-                        val isActive = index == currentCardIndex
+                        val isActive = index == safeCardIndex
                         Box(
                             modifier = Modifier
                                 .size(if (isActive) 12.dp else 8.dp)

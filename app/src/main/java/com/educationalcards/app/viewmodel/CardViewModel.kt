@@ -113,14 +113,53 @@ class CardViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             _currentCategory.value = repository.getCategoryByKey(categoryKey)
             
-            if (subcategoryKey != null && subcategoryKey != "null") {
-                _currentSubcategory.value = repository.getSubcategoryByKey(categoryKey, subcategoryKey)
+            // Конвертируем строку "null" в null
+            val actualSubcategoryKey = if (subcategoryKey == "null" || subcategoryKey == null) null else subcategoryKey
+            
+            if (actualSubcategoryKey != null) {
+                _currentSubcategory.value = repository.getSubcategoryByKey(categoryKey, actualSubcategoryKey)
             } else {
                 _currentSubcategory.value = null
             }
             
-            _cards.value = repository.getCards(categoryKey, subcategoryKey)
-            _currentCardIndex.value = 0
+            // Передаём правильный null в repository
+            val loadedCards = repository.getCards(categoryKey, actualSubcategoryKey)
+            _cards.value = loadedCards
+            
+            // Устанавливаем индекс только если он валидный
+            if (loadedCards.isNotEmpty() && _currentCardIndex.value >= loadedCards.size) {
+                _currentCardIndex.value = 0
+            }
+        }
+    }
+    
+    /**
+     * Загружает карточки и устанавливает индекс
+     */
+    fun loadCardsAndSetIndex(categoryKey: String, subcategoryKey: String?, cardIndex: Int) {
+        viewModelScope.launch {
+            _currentCategory.value = repository.getCategoryByKey(categoryKey)
+            
+            // Конвертируем строку "null" в null
+            val actualSubcategoryKey = if (subcategoryKey == "null" || subcategoryKey == null) null else subcategoryKey
+            
+            if (actualSubcategoryKey != null) {
+                _currentSubcategory.value = repository.getSubcategoryByKey(categoryKey, actualSubcategoryKey)
+            } else {
+                _currentSubcategory.value = null
+            }
+            
+            // Загружаем карточки
+            val loadedCards = repository.getCards(categoryKey, actualSubcategoryKey)
+            _cards.value = loadedCards
+            
+            // Устанавливаем индекс после загрузки карточек
+            val safeIndex = if (loadedCards.isNotEmpty()) {
+                cardIndex.coerceIn(0, loadedCards.size - 1)
+            } else {
+                0
+            }
+            _currentCardIndex.value = safeIndex
         }
     }
     
