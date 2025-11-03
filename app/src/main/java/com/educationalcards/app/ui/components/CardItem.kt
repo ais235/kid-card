@@ -114,7 +114,10 @@ fun CardItem(
                     )
                     
                     selectedLanguages.take(3).forEachIndexed { index, langCode ->
-                        val translation = card.translations[langCode] ?: card.name
+                        val translation = card.translations[langCode] 
+                            ?: card.translations["ru"] 
+                            ?: card.translations.values.firstOrNull() 
+                            ?: "—"
                         LanguageText(
                             text = translation,
                             color = colors.getOrElse(index) { Color.Black },
