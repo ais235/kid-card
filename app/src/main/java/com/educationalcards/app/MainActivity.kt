@@ -108,12 +108,16 @@ class MainActivity : ComponentActivity() {
                             route = "card_detail/{categoryKey}/{subcategoryKey}/{cardIndex}",
                             arguments = listOf(
                                 navArgument("categoryKey") { type = NavType.StringType },
-                                navArgument("subcategoryKey") { type = NavType.StringType },
+                                navArgument("subcategoryKey") { 
+                                    type = NavType.StringType
+                                    defaultValue = "null"
+                                },
                                 navArgument("cardIndex") { type = NavType.IntType }
                             )
                         ) { backStackEntry ->
                             val categoryKey = backStackEntry.arguments?.getString("categoryKey") ?: ""
-                            val subcategoryKey = backStackEntry.arguments?.getString("subcategoryKey")
+                            val subcategoryKeyStr = backStackEntry.arguments?.getString("subcategoryKey") ?: "null"
+                            val subcategoryKey = if (subcategoryKeyStr == "null") null else subcategoryKeyStr
                             val cardIndex = backStackEntry.arguments?.getInt("cardIndex") ?: 0
                             CardDetailScreen(
                                 categoryKey = categoryKey,

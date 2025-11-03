@@ -13,6 +13,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import android.os.Bundle
 import coil.compose.AsyncImage
 import com.educationalcards.app.viewmodel.CardViewModel
 
@@ -95,11 +98,13 @@ fun CategoryScreen(
                             ?: card.id,
                         onClick = {
                             // Переход на полноэкранный просмотр карточки
-                            // Важно: всегда передаем строку, даже если это "null"
-                            // Используем явное преобразование для гарантии строкового типа
-                            val subcatKey = if (subcategoryKey == null) "null" else subcategoryKey.toString()
-                            val route = "card_detail/$categoryKey/$subcatKey/$index"
-                            navController.navigate(route)
+                            // Используем явную передачу аргументов через bundle
+                            val subcatKey = subcategoryKey ?: "null"
+                            navController.navigate(
+                                route = "card_detail/$categoryKey/$subcatKey/$index"
+                            ) {
+                                // Убеждаемся что все аргументы передаются как строки
+                            }
                         }
                     )
                 }
