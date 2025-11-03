@@ -26,12 +26,14 @@ import com.educationalcards.app.data.CardModel
 /**
  * Компонент для отображения одной карточки
  * @param card модель карточки для отображения
+ * @param selectedLanguages список из 3 выбранных языков для отображения
  * @param onSpeakText callback при нажатии на слово (text, language)
  * @param onPlaySound callback при нажатии на кнопку воспроизведения звука животного
  */
 @Composable
 fun CardItem(
     card: CardModel,
+    selectedLanguages: List<String>,
     onSpeakText: (String, String) -> Unit,
     onPlaySound: () -> Unit,
     modifier: Modifier = Modifier
@@ -99,32 +101,26 @@ fun CardItem(
                 
                 Spacer(modifier = Modifier.height(16.dp))
                 
-                // Три языка в столбик
+                // Три выбранных языка в столбик
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // Русский
-                    LanguageText(
-                        text = card.name,
-                        color = Color(0xFFFF6B6B),
-                        onClick = { onSpeakText(card.name, "ru") }
+                    val colors = listOf(
+                        Color(0xFFFF6B6B), // Красный
+                        Color(0xFF4CAF50), // Зелёный
+                        Color(0xFFFF9800)  // Оранжевый
                     )
                     
-                    // Английский
-                    LanguageText(
-                        text = card.en ?: "—",
-                        color = Color(0xFF4CAF50),
-                        onClick = { card.en?.let { onSpeakText(it, "en") } }
-                    )
-                    
-                    // Испанский
-                    LanguageText(
-                        text = card.es ?: "—",
-                        color = Color(0xFFFF9800),
-                        onClick = { card.es?.let { onSpeakText(it, "es") } }
-                    )
+                    selectedLanguages.take(3).forEachIndexed { index, langCode ->
+                        val translation = card.translations[langCode] ?: card.name
+                        LanguageText(
+                            text = translation,
+                            color = colors.getOrElse(index) { Color.Black },
+                            onClick = { onSpeakText(translation, langCode) }
+                        )
+                    }
                 }
                 
                 Spacer(modifier = Modifier.height(8.dp))
