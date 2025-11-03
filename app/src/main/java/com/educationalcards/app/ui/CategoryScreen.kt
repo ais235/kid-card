@@ -98,18 +98,13 @@ fun CategoryScreen(
                             ?: card.id,
                         onClick = {
                             // Переход на полноэкранный просмотр карточки
-                            // Гарантируем что все значения - строки перед формированием route
-                            val safeCategoryKey = categoryKey.toString()
-                            val safeSubcatKey = (subcategoryKey ?: "null").toString()
-                            val safeIndex = index.toString()
-                            val route = "card_detail/$safeCategoryKey/$safeSubcatKey/$safeIndex"
-                            
-                            try {
-                                navController.navigate(route)
-                            } catch (e: Exception) {
-                                // Fallback: попробуем с явным null
-                                val fallbackRoute = "card_detail/$safeCategoryKey/null/$safeIndex"
-                                navController.navigate(fallbackRoute)
+                            // Используем разные route для категорий с подкатегориями и без
+                            if (subcategoryKey != null) {
+                                // С подкатегорией
+                                navController.navigate("card_detail/$categoryKey/$subcategoryKey/$index")
+                            } else {
+                                // Без подкатегории - используем route без subcategoryKey
+                                navController.navigate("card_detail/$categoryKey/$index")
                             }
                         }
                     )

@@ -103,25 +103,40 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         
-                        // Экран полноэкранного просмотра карточки
+                        // Экран полноэкранного просмотра карточки (с подкатегорией)
                         composable(
                             route = "card_detail/{categoryKey}/{subcategoryKey}/{cardIndex}",
                             arguments = listOf(
                                 navArgument("categoryKey") { type = NavType.StringType },
-                                navArgument("subcategoryKey") { 
-                                    type = NavType.StringType
-                                    defaultValue = "null"
-                                },
+                                navArgument("subcategoryKey") { type = NavType.StringType },
                                 navArgument("cardIndex") { type = NavType.IntType }
                             )
                         ) { backStackEntry ->
                             val categoryKey = backStackEntry.arguments?.getString("categoryKey") ?: ""
-                            val subcategoryKeyStr = backStackEntry.arguments?.getString("subcategoryKey") ?: "null"
-                            val subcategoryKey = if (subcategoryKeyStr == "null") null else subcategoryKeyStr
+                            val subcategoryKey = backStackEntry.arguments?.getString("subcategoryKey")
                             val cardIndex = backStackEntry.arguments?.getInt("cardIndex") ?: 0
                             CardDetailScreen(
                                 categoryKey = categoryKey,
                                 subcategoryKey = subcategoryKey,
+                                cardIndex = cardIndex,
+                                viewModel = viewModel,
+                                navController = navController
+                            )
+                        }
+                        
+                        // Экран полноэкранного просмотра карточки (без подкатегории)
+                        composable(
+                            route = "card_detail/{categoryKey}/{cardIndex}",
+                            arguments = listOf(
+                                navArgument("categoryKey") { type = NavType.StringType },
+                                navArgument("cardIndex") { type = NavType.IntType }
+                            )
+                        ) { backStackEntry ->
+                            val categoryKey = backStackEntry.arguments?.getString("categoryKey") ?: ""
+                            val cardIndex = backStackEntry.arguments?.getInt("cardIndex") ?: 0
+                            CardDetailScreen(
+                                categoryKey = categoryKey,
+                                subcategoryKey = null,
                                 cardIndex = cardIndex,
                                 viewModel = viewModel,
                                 navController = navController
