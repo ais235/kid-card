@@ -99,6 +99,7 @@ fun MainScreen(
  * @param interfaceLanguage код языка интерфейса
  * @param onClick callback при нажатии
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoryCard(
     category: CategoryData,

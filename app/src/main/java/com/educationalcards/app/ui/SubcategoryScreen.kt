@@ -85,6 +85,7 @@ fun SubcategoryScreen(
 /**
  * Карточка подкатегории
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SubcategoryCard(
     subcategory: SubcategoryData,

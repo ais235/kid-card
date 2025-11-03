@@ -109,6 +109,7 @@ fun CategoryScreen(
 /**
  * Превью карточки для списка
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CardPreviewItem(
     cardId: String,
