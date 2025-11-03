@@ -98,12 +98,18 @@ fun CategoryScreen(
                             ?: card.id,
                         onClick = {
                             // Переход на полноэкранный просмотр карточки
-                            // Используем явную передачу аргументов через bundle
-                            val subcatKey = subcategoryKey ?: "null"
-                            navController.navigate(
-                                route = "card_detail/$categoryKey/$subcatKey/$index"
-                            ) {
-                                // Убеждаемся что все аргументы передаются как строки
+                            // Гарантируем что все значения - строки перед формированием route
+                            val safeCategoryKey = categoryKey.toString()
+                            val safeSubcatKey = (subcategoryKey ?: "null").toString()
+                            val safeIndex = index.toString()
+                            val route = "card_detail/$safeCategoryKey/$safeSubcatKey/$safeIndex"
+                            
+                            try {
+                                navController.navigate(route)
+                            } catch (e: Exception) {
+                                // Fallback: попробуем с явным null
+                                val fallbackRoute = "card_detail/$safeCategoryKey/null/$safeIndex"
+                                navController.navigate(fallbackRoute)
                             }
                         }
                     )
