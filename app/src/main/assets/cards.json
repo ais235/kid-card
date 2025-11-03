@@ -1,125 +1,405 @@
 {
-  "animals": [
+  "version": "2.0",
+  "settings": {
+    "availableLanguages": [
+      {"code": "ru", "name": "Русский", "native": "Русский"},
+      {"code": "en", "name": "Английский", "native": "English"},
+      {"code": "es", "name": "Испанский", "native": "Español"},
+      {"code": "es-MX", "name": "Мексиканский испанский", "native": "Español (México)"},
+      {"code": "fr", "name": "Французский", "native": "Français"},
+      {"code": "de", "name": "Немецкий", "native": "Deutsch"},
+      {"code": "it", "name": "Итальянский", "native": "Italiano"},
+      {"code": "tr", "name": "Турецкий", "native": "Türkçe"},
+      {"code": "ar", "name": "Арабский", "native": "العربية"},
+      {"code": "he", "name": "Иврит", "native": "עברית"},
+      {"code": "hy", "name": "Армянский", "native": "Հայերեն"},
+      {"code": "ka", "name": "Грузинский", "native": "ქართული"},
+      {"code": "pt", "name": "Португальский", "native": "Português"},
+      {"code": "pl", "name": "Польский", "native": "Polski"},
+      {"code": "cs", "name": "Чешский", "native": "Čeština"},
+      {"code": "sr", "name": "Сербский", "native": "Српски"},
+      {"code": "kk", "name": "Казахский", "native": "Қазақша"}
+    ],
+    "defaultCardLanguages": ["ru", "en", "es"],
+    "defaultInterfaceLanguage": "ru"
+  },
+  "categories": [
     {
-      "name": "Собака",
-      "image": "dog.png",
-      "sound": "dog.mp3",
-      "en": "Dog",
-      "es": "Perro"
+      "id": "animals",
+      "key": "animals",
+      "icon": "images/categories/animals_main.png",
+      "translations": {
+        "ru": "Животные",
+        "en": "Animals",
+        "es": "Animales"
+      },
+      "hasSubcategories": true,
+      "subcategories": [
+        {
+          "id": "domestic_animals",
+          "key": "domestic_animals",
+          "icon": "images/subcategories/domestic_animals.png",
+          "translations": {
+            "ru": "Домашние животные",
+            "en": "Domestic Animals",
+            "es": "Animales Domésticos"
+          },
+          "cards": [
+            {
+              "id": "dog",
+              "image": "images/dog.png",
+              "sound": "sounds/dog.mp3",
+              "translations": {
+                "ru": "Собака",
+                "en": "Dog",
+                "es": "Perro"
+              }
+            },
+            {
+              "id": "cat",
+              "image": "images/cat.png",
+              "sound": "sounds/cat.mp3",
+              "translations": {
+                "ru": "Кошка",
+                "en": "Cat",
+                "es": "Gato"
+              }
+            },
+            {
+              "id": "hamster",
+              "image": "images/hamster.png",
+              "translations": {
+                "ru": "Хомяк",
+                "en": "Hamster",
+                "es": "Hámster"
+              }
+            },
+            {
+              "id": "parrot",
+              "image": "images/parrot.png",
+              "translations": {
+                "ru": "Попугай",
+                "en": "Parrot",
+                "es": "Loro"
+              }
+            }
+          ]
+        },
+        {
+          "id": "wild_animals",
+          "key": "wild_animals",
+          "icon": "images/subcategories/wild_animals.png",
+          "translations": {
+            "ru": "Дикие животные",
+            "en": "Wild Animals",
+            "es": "Animales Salvajes"
+          },
+          "cards": [
+            {
+              "id": "lion",
+              "image": "images/lion.png",
+              "sound": "sounds/lion.mp3",
+              "translations": {
+                "ru": "Лев",
+                "en": "Lion",
+                "es": "León"
+              }
+            },
+            {
+              "id": "tiger",
+              "image": "images/tiger.png",
+              "translations": {
+                "ru": "Тигр",
+                "en": "Tiger",
+                "es": "Tigre"
+              }
+            },
+            {
+              "id": "bear",
+              "image": "images/bear.png",
+              "translations": {
+                "ru": "Медведь",
+                "en": "Bear",
+                "es": "Oso"
+              }
+            },
+            {
+              "id": "wolf",
+              "image": "images/wolf.png",
+              "translations": {
+                "ru": "Волк",
+                "en": "Wolf",
+                "es": "Lobo"
+              }
+            }
+          ]
+        }
+      ]
     },
     {
-      "name": "Кошка",
-      "image": "cat.png",
-      "sound": "cat.mp3",
-      "en": "Cat",
-      "es": "Gato"
+      "id": "food",
+      "key": "food",
+      "icon": "images/categories/food_main.png",
+      "translations": {
+        "ru": "Еда",
+        "en": "Food",
+        "es": "Comida"
+      },
+      "hasSubcategories": true,
+      "subcategories": [
+        {
+          "id": "fruits",
+          "key": "fruits",
+          "icon": "images/subcategories/fruits.png",
+          "translations": {
+            "ru": "Фрукты",
+            "en": "Fruits",
+            "es": "Frutas"
+          },
+          "cards": [
+            {
+              "id": "apple",
+              "image": "images/apple.png",
+              "translations": {
+                "ru": "Яблоко",
+                "en": "Apple",
+                "es": "Manzana"
+              }
+            },
+            {
+              "id": "banana",
+              "image": "images/banana.png",
+              "translations": {
+                "ru": "Банан",
+                "en": "Banana",
+                "es": "Plátano"
+              }
+            },
+            {
+              "id": "orange",
+              "image": "images/orange.png",
+              "translations": {
+                "ru": "Апельсин",
+                "en": "Orange",
+                "es": "Naranja"
+              }
+            }
+          ]
+        },
+        {
+          "id": "vegetables",
+          "key": "vegetables",
+          "icon": "images/subcategories/vegetables.png",
+          "translations": {
+            "ru": "Овощи",
+            "en": "Vegetables",
+            "es": "Verduras"
+          },
+          "cards": [
+            {
+              "id": "carrot",
+              "image": "images/carrot.png",
+              "translations": {
+                "ru": "Морковь",
+                "en": "Carrot",
+                "es": "Zanahoria"
+              }
+            },
+            {
+              "id": "tomato",
+              "image": "images/tomato.png",
+              "translations": {
+                "ru": "Помидор",
+                "en": "Tomato",
+                "es": "Tomate"
+              }
+            }
+          ]
+        }
+      ]
     },
     {
-      "name": "Лев",
-      "image": "lion.png",
-      "sound": "lion.mp3",
-      "en": "Lion",
-      "es": "León"
+      "id": "transport",
+      "key": "transport",
+      "icon": "images/categories/transport_main.png",
+      "translations": {
+        "ru": "Транспорт",
+        "en": "Transport",
+        "es": "Transporte"
+      },
+      "hasSubcategories": true,
+      "subcategories": [
+        {
+          "id": "city_transport",
+          "key": "city_transport",
+          "icon": "images/subcategories/city_transport.png",
+          "translations": {
+            "ru": "Городской",
+            "en": "City Transport",
+            "es": "Transporte Urbano"
+          },
+          "cards": [
+            {
+              "id": "car",
+              "image": "images/car.png",
+              "translations": {
+                "ru": "Машина",
+                "en": "Car",
+                "es": "Coche"
+              }
+            },
+            {
+              "id": "bus",
+              "image": "images/bus.png",
+              "translations": {
+                "ru": "Автобус",
+                "en": "Bus",
+                "es": "Autobús"
+              }
+            }
+          ]
+        }
+      ]
     },
     {
-      "name": "Слон",
-      "image": "elephant.png",
-      "sound": "elephant.mp3",
-      "en": "Elephant",
-      "es": "Elefante"
-    }
-  ],
-  "food": [
-    {
-      "name": "Яблоко",
-      "image": "apple.png",
-      "sound": "apple.mp3",
-      "en": "Apple",
-      "es": "Manzana"
+      "id": "colors",
+      "key": "colors",
+      "icon": "images/categories/colors_main.png",
+      "translations": {
+        "ru": "Цвета",
+        "en": "Colors",
+        "es": "Colores"
+      },
+      "hasSubcategories": false,
+      "cards": [
+        {
+          "id": "red",
+          "image": "images/red.png",
+          "translations": {
+            "ru": "Красный",
+            "en": "Red",
+            "es": "Rojo"
+          }
+        },
+        {
+          "id": "blue",
+          "image": "images/blue.png",
+          "translations": {
+            "ru": "Синий",
+            "en": "Blue",
+            "es": "Azul"
+          }
+        },
+        {
+          "id": "green",
+          "image": "images/green.png",
+          "translations": {
+            "ru": "Зелёный",
+            "en": "Green",
+            "es": "Verde"
+          }
+        },
+        {
+          "id": "yellow",
+          "image": "images/yellow.png",
+          "translations": {
+            "ru": "Жёлтый",
+            "en": "Yellow",
+            "es": "Amarillo"
+          }
+        }
+      ]
     },
     {
-      "name": "Бананы",
-      "image": "banana.png",
-      "sound": "banana.mp3",
-      "en": "Banana",
-      "es": "Plátano"
-    },
-    {
-      "name": "Морковь",
-      "image": "carrot.png",
-      "sound": "carrot.mp3",
-      "en": "Carrot",
-      "es": "Zanahoria"
-    }
-  ],
-  "furniture": [
-    {
-      "name": "Стол",
-      "image": "table.png",
-      "sound": "table.mp3",
-      "en": "Table",
-      "es": "Mesa"
-    },
-    {
-      "name": "Стул",
-      "image": "chair.png",
-      "sound": "chair.mp3",
-      "en": "Chair",
-      "es": "Silla"
-    },
-    {
-      "name": "Кровать",
-      "image": "bed.png",
-      "sound": "bed.mp3",
-      "en": "Bed",
-      "es": "Cama"
-    }
-  ],
-  "transport": [
-    {
-      "name": "Машина",
-      "image": "car.png",
-      "sound": "car.mp3",
-      "en": "Car",
-      "es": "Coche"
-    },
-    {
-      "name": "Самолёт",
-      "image": "airplane.png",
-      "sound": "airplane.mp3",
-      "en": "Airplane",
-      "es": "Avión"
-    },
-    {
-      "name": "Поезд",
-      "image": "train.png",
-      "sound": "train.mp3",
-      "en": "Train",
-      "es": "Tren"
-    }
-  ],
-  "toys": [
-    {
-      "name": "Мяч",
-      "image": "ball.png",
-      "sound": "ball.mp3",
-      "en": "Ball",
-      "es": "Pelota"
-    },
-    {
-      "name": "Кукла",
-      "image": "doll.png",
-      "sound": "doll.mp3",
-      "en": "Doll",
-      "es": "Muñeca"
-    },
-    {
-      "name": "Машинка",
-      "image": "toy_car.png",
-      "sound": "toy_car.mp3",
-      "en": "Toy Car",
-      "es": "Cochecito"
+      "id": "home",
+      "key": "home",
+      "icon": "images/categories/home_main.png",
+      "translations": {
+        "ru": "Дом и быт",
+        "en": "Home",
+        "es": "Casa"
+      },
+      "hasSubcategories": true,
+      "subcategories": [
+        {
+          "id": "furniture",
+          "key": "furniture",
+          "icon": "images/subcategories/furniture.png",
+          "translations": {
+            "ru": "Мебель",
+            "en": "Furniture",
+            "es": "Muebles"
+          },
+          "cards": [
+            {
+              "id": "table",
+              "image": "images/table.png",
+              "translations": {
+                "ru": "Стол",
+                "en": "Table",
+                "es": "Mesa"
+              }
+            },
+            {
+              "id": "chair",
+              "image": "images/chair.png",
+              "translations": {
+                "ru": "Стул",
+                "en": "Chair",
+                "es": "Silla"
+              }
+            },
+            {
+              "id": "bed",
+              "image": "images/bed.png",
+              "translations": {
+                "ru": "Кровать",
+                "en": "Bed",
+                "es": "Cama"
+              }
+            }
+          ]
+        },
+        {
+          "id": "toys",
+          "key": "toys",
+          "icon": "images/subcategories/toys.png",
+          "translations": {
+            "ru": "Игрушки",
+            "en": "Toys",
+            "es": "Juguetes"
+          },
+          "cards": [
+            {
+              "id": "ball",
+              "image": "images/ball.png",
+              "translations": {
+                "ru": "Мяч",
+                "en": "Ball",
+                "es": "Pelota"
+              }
+            },
+            {
+              "id": "doll",
+              "image": "images/doll.png",
+              "translations": {
+                "ru": "Кукла",
+                "en": "Doll",
+                "es": "Muñeca"
+              }
+            },
+            {
+              "id": "toy_car",
+              "image": "images/toy_car.png",
+              "translations": {
+                "ru": "Машинка",
+                "en": "Toy Car",
+                "es": "Cochecito"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }
-
