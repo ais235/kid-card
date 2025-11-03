@@ -455,7 +455,7 @@ def get_translation(russian_word):
         return trans
     else:
         # Если перевода нет, используем русское слово
-        print(f"⚠️  Нет перевода для '{russian_word}', используем русский")
+        # print(f"Нет перевода для '{russian_word}', используем русский")
         return {
             "ru": russian_word,
             "en": russian_word,

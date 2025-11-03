@@ -6,7 +6,10 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material3.*
+import androidx.compose.ui.platform.LocalContext
+import android.app.Activity
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +46,13 @@ fun MainScreen(
                     // Кнопка настроек (шестеренка)
                     IconButton(onClick = { navController.navigate("settings") }) {
                         Icon(Icons.Default.Settings, contentDescription = "Настройки")
+                    }
+                    // Кнопка выхода из приложения
+                    val activity = LocalContext.current as? Activity
+                    IconButton(onClick = { 
+                        activity?.finishAffinity()
+                    }) {
+                        Icon(Icons.Default.ExitToApp, contentDescription = "Выход")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
