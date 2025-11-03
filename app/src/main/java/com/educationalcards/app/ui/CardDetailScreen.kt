@@ -39,10 +39,20 @@ fun CardDetailScreen(
     var isAnimating by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     
+    // Правильная обработка subcategoryKey: "null" -> null
+    val actualSubcategoryKey = if (subcategoryKey == "null") null else subcategoryKey
+    
     // Загрузить карточки при запуске экрана
-    LaunchedEffect(categoryKey, subcategoryKey) {
-        viewModel.loadCards(categoryKey, subcategoryKey)
+    LaunchedEffect(categoryKey, actualSubcategoryKey) {
+        viewModel.loadCards(categoryKey, actualSubcategoryKey)
         viewModel.setCurrentCardIndex(cardIndex)
+    }
+    
+    // Сброс индекса при выходе из экрана
+    DisposableEffect(Unit) {
+        onDispose {
+            viewModel.setCurrentCardIndex(0)
+        }
     }
     
     val currentCard = cards.getOrNull(currentCardIndex)
