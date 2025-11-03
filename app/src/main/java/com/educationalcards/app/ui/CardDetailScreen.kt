@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.educationalcards.app.viewmodel.CardViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Экран полноэкранного просмотра карточки
@@ -35,6 +37,7 @@ fun CardDetailScreen(
     val currentCardIndex by viewModel.currentCardIndex.collectAsState()
     val selectedLanguages by viewModel.selectedCardLanguages.collectAsState()
     var isAnimating by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
     
     // Загрузить карточки при запуске экрана
     LaunchedEffect(categoryKey, subcategoryKey) {
@@ -90,8 +93,8 @@ fun CardDetailScreen(
                             }
                             
                             // Сброс анимации через 400мс
-                            kotlinx.coroutines.GlobalScope.launch {
-                                kotlinx.coroutines.delay(400)
+                            coroutineScope.launch {
+                                delay(400)
                                 isAnimating = false
                             }
                         }
