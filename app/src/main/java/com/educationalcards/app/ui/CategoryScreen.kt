@@ -95,9 +95,11 @@ fun CategoryScreen(
                             ?: card.id,
                         onClick = {
                             // Переход на полноэкранный просмотр карточки
-                            navController.navigate(
-                                "card_detail/$categoryKey/${subcategoryKey ?: "null"}/$index"
-                            )
+                            // Важно: всегда передаем строку, даже если это "null"
+                            // Используем явное преобразование для гарантии строкового типа
+                            val subcatKey = if (subcategoryKey == null) "null" else subcategoryKey.toString()
+                            val route = "card_detail/$categoryKey/$subcatKey/$index"
+                            navController.navigate(route)
                         }
                     )
                 }
