@@ -1,6 +1,7 @@
 package com.educationalcards.app.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -10,9 +11,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.educationalcards.app.data.InterfaceStrings
 import com.educationalcards.app.data.SubcategoryData
 import com.educationalcards.app.viewmodel.CardViewModel
 import coil.compose.AsyncImage
@@ -42,12 +48,14 @@ fun SubcategoryScreen(
                 title = {
                     Text(
                         category?.translations?.get(interfaceLanguage)
-                            ?: category?.key ?: "Категория"
+                            ?: category?.translations?.get("ru")
+                            ?: category?.key 
+                            ?: InterfaceStrings.getString("category", interfaceLanguage)
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Назад")
+                        Icon(Icons.Default.ArrowBack, contentDescription = InterfaceStrings.getString("back", interfaceLanguage))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -99,20 +107,32 @@ fun SubcategoryCard(
             .aspectRatio(1f), // Квадратная карточка
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        Box(
+            modifier = Modifier.fillMaxSize()
         ) {
             // Иконка подкатегории
             AsyncImage(
                 model = "file:///android_asset/${subcategory.icon}",
-                contentDescription = subcategory.translations[interfaceLanguage],
+                contentDescription = subcategory.translations[interfaceLanguage]
+                    ?: subcategory.translations["ru"]
+                    ?: subcategory.key,
+                modifier = Modifier.fillMaxSize()
+            )
+            
+            // Градиентный оверлей снизу для читаемости текста
+            Box(
                 modifier = Modifier
-                    .size(80.dp)
-                    .padding(bottom = 8.dp)
+                    .fillMaxWidth()
+                    .height(80.dp)
+                    .align(Alignment.BottomCenter)
+                    .background(
+                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.Black.copy(alpha = 0.7f)
+                            )
+                        )
+                    )
             )
             
             // Название подкатегории на языке интерфейса
@@ -120,10 +140,16 @@ fun SubcategoryCard(
                 text = subcategory.translations[interfaceLanguage]
                     ?: subcategory.translations["ru"]
                     ?: subcategory.key,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold
+                ),
+                color = Color.White,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 12.dp, vertical = 16.dp)
             )
         }
     }

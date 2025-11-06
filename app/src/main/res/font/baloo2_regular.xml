@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 
+    Для использования шрифта Baloo 2:
+    1. Скачайте файл Baloo2-Regular.ttf с https://fonts.google.com/specimen/Baloo+2
+    2. Поместите файл baloo2_regular.ttf в эту папку (app/src/main/res/font/)
+    3. Раскомментируйте строку ниже
+    -->
+    <!-- <font android:fontStyle="normal" android:fontWeight="400" android:font="@font/baloo2_regular" /> -->
+</font-family>

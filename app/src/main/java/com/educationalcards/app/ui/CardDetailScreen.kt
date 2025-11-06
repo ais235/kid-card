@@ -6,15 +6,29 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.ArrowBack as ArrowBackIcon
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.activity.compose.BackHandler
 import androidx.navigation.NavController
+import com.educationalcards.app.data.InterfaceStrings
 import coil.compose.AsyncImage
 import com.educationalcards.app.viewmodel.CardViewModel
 import kotlinx.coroutines.delay
@@ -36,11 +50,20 @@ fun CardDetailScreen(
     val cards by viewModel.cards.collectAsState()
     val currentCardIndex by viewModel.currentCardIndex.collectAsState()
     val selectedLanguages by viewModel.selectedCardLanguages.collectAsState()
+    val isCarouselPlaying by viewModel.isCarouselPlaying.collectAsState()
     var isAnimating by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     
     // Правильная обработка subcategoryKey: "null" -> null
     val actualSubcategoryKey = if (subcategoryKey == "null") null else subcategoryKey
+    
+    // Обработка системной кнопки "Назад"
+    BackHandler(enabled = true) {
+        if (isCarouselPlaying) {
+            viewModel.stopCarousel()
+        }
+        navController.popBackStack()
+    }
     
     // Загрузить карточки и установить индекс при запуске экрана
     LaunchedEffect(categoryKey, actualSubcategoryKey, cardIndex) {
@@ -69,7 +92,8 @@ fun CardDetailScreen(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            Text("Карточки не найдены")
+            val interfaceLanguage = viewModel.interfaceLanguage.value
+            Text(InterfaceStrings.getString("cards_not_found", interfaceLanguage))
         }
         return
     }
@@ -78,18 +102,26 @@ fun CardDetailScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(currentCard?.translations?.get("ru") ?: "Карточка")
+                    val interfaceLanguage = viewModel.interfaceLanguage.value
+                    Text(currentCard?.translations?.get(interfaceLanguage) 
+                        ?: currentCard?.translations?.get("ru") 
+                        ?: InterfaceStrings.getString("card", interfaceLanguage))
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Назад")
+                    IconButton(onClick = { 
+                        viewModel.stopCarousel()
+                        navController.popBackStack() 
+                    }) {
+                        val interfaceLanguage = viewModel.interfaceLanguage.value
+                        Icon(Icons.Default.ArrowBack, contentDescription = InterfaceStrings.getString("back", interfaceLanguage))
                     }
                 },
                 actions = {
                     // Кнопка для воспроизведения дополнительного звука (если есть)
                     currentCard?.sound?.let {
+                        val interfaceLanguage = viewModel.interfaceLanguage.value
                         IconButton(onClick = { viewModel.playAnimalSound(currentCard) }) {
-                            Icon(Icons.Default.VolumeUp, contentDescription = "Воспроизвести звук")
+                            Icon(Icons.Default.VolumeUp, contentDescription = InterfaceStrings.getString("sound", interfaceLanguage))
                         }
                     }
                 },
@@ -100,6 +132,9 @@ fun CardDetailScreen(
             )
         }
     ) { paddingValues ->
+        val configuration = LocalConfiguration.current
+        val isLandscape = configuration.screenWidthDp > configuration.screenHeightDp
+        
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -128,94 +163,259 @@ fun CardDetailScreen(
                     }
                 }
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceEvenly
-            ) {
-                // Изображение карточки
-                AnimatedVisibility(
-                    visible = !isAnimating,
-                    enter = fadeIn(animationSpec = tween(200)),
-                    exit = fadeOut(animationSpec = tween(150))
-                ) {
-                    currentCard?.let { card ->
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.fillMaxWidth()
+            // Используем Crossfade для плавной анимации без пустого экрана
+            Crossfade(
+                targetState = safeCardIndex,
+                animationSpec = tween(300),
+                label = "card_transition"
+            ) { targetIndex ->
+                val targetCard = cards.getOrNull(targetIndex)
+                
+                if (isLandscape) {
+                    // Горизонтальная ориентация: картинка слева, кнопки справа
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(24.dp)
+                    ) {
+                        // Левая часть: изображение
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
+                            contentAlignment = Alignment.Center
                         ) {
-                            AsyncImage(
-                                model = "file:///android_asset/${card.image}",
-                                contentDescription = card.translations["ru"],
+                            targetCard?.let { card ->
+                                val interfaceLanguage = viewModel.interfaceLanguage.value
+                                AsyncImage(
+                                    model = "file:///android_asset/${card.image}",
+                                    contentDescription = card.translations[interfaceLanguage]
+                                        ?: card.translations["ru"]
+                                        ?: card.id,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Fit
+                                )
+                            }
+                        }
+                        
+                        // Правая часть: кнопки озвучки
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            targetCard?.let { card ->
+                                selectedLanguages.forEach { languageCode ->
+                                    val translation = card.translations[languageCode] ?: ""
+                                    if (translation.isNotEmpty()) {
+                                        Button(
+                                            onClick = { viewModel.speakText(translation, languageCode) },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = 8.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.Default.VolumeUp,
+                                                contentDescription = InterfaceStrings.getString("speak_text", viewModel.interfaceLanguage.value),
+                                                modifier = Modifier.padding(end = 8.dp)
+                                            )
+                                            Text(
+                                                text = translation,
+                                                style = MaterialTheme.typography.titleLarge
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    // Вертикальная ориентация: стандартный layout
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        targetCard?.let { card ->
+                            // Контейнер для изображения с фиксированным весом
+                            Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .weight(1f, fill = false)
-                                    .padding(bottom = 32.dp)
-                            )
+                                    .weight(0.55f) // Немного уменьшено с 60% до 55%
+                                    .padding(bottom = 12.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val interfaceLanguage = viewModel.interfaceLanguage.value
+                                AsyncImage(
+                                    model = "file:///android_asset/${card.image}",
+                                    contentDescription = card.translations[interfaceLanguage]
+                                        ?: card.translations["ru"]
+                                        ?: card.id,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Fit // Сохраняем пропорции, помещаем в доступное пространство
+                                )
+                            }
                             
                             // Кнопки с переводами на выбранных языках
-                            selectedLanguages.forEach { languageCode ->
-                                val translation = card.translations[languageCode] ?: ""
-                                if (translation.isNotEmpty()) {
-                                    Button(
-                                        onClick = { viewModel.speakText(translation, languageCode) },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 4.dp)
-                                    ) {
-                                        Icon(
-                                            Icons.Default.VolumeUp,
-                                            contentDescription = "Озвучить",
-                                            modifier = Modifier.padding(end = 8.dp)
-                                        )
-                                        Text(
-                                            text = translation,
-                                            style = MaterialTheme.typography.titleLarge
-                                        )
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(0.45f, fill = false), // Увеличено с 40% до 45% для кнопок
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp) // Уменьшено для экономии места
+                            ) {
+                                selectedLanguages.forEach { languageCode ->
+                                    val translation = card.translations[languageCode] ?: ""
+                                    if (translation.isNotEmpty()) {
+                                        Button(
+                                            onClick = { viewModel.speakText(translation, languageCode) },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(52.dp), // Фиксированная высота для экономии места
+                                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.Default.VolumeUp,
+                                                contentDescription = InterfaceStrings.getString("speak_text", viewModel.interfaceLanguage.value),
+                                                modifier = Modifier.padding(end = 8.dp)
+                                            )
+                                            Text(
+                                                text = translation,
+                                                style = MaterialTheme.typography.titleLarge
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
-                
-                // Индикаторы прогресса (точки)
+            }
+            
+            // Навигационные стрелки внизу с пагинацией между ними
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(bottom = 16.dp),
+                color = Color.Transparent
+            ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 16.dp),
-                    horizontalArrangement = Arrangement.Center
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    cards.indices.forEach { index ->
-                        val isActive = index == safeCardIndex
+                    // Стрелка влево (предыдущая карточка) - детский стиль
+                    Button(
+                        onClick = {
+                            if (!isAnimating && cards.isNotEmpty()) {
+                                isAnimating = true
+                                viewModel.previousCard()
+                                coroutineScope.launch {
+                                    delay(300)
+                                    isAnimating = false
+                                }
+                            }
+                        },
+                        enabled = cards.isNotEmpty(),
+                        modifier = Modifier.size(64.dp),
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
+                        ),
+                        contentPadding = PaddingValues(0.dp) // Убираем внутренние отступы
+                    ) {
+                        Icon(
+                            Icons.Default.ArrowBackIcon,
+                            contentDescription = InterfaceStrings.getString("previous_card", viewModel.interfaceLanguage.value),
+                            modifier = Modifier.size(56.dp), // Почти в размер кнопки (64dp - 8dp отступ)
+                            tint = if (cards.isNotEmpty()) 
+                                MaterialTheme.colorScheme.onPrimary
+                            else 
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                        )
+                    }
+                    
+                    // Пагинация между стрелками
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(horizontal = 16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        // Небольшой линейный прогресс-бар
                         Box(
                             modifier = Modifier
-                                .size(if (isActive) 12.dp else 8.dp)
-                                .padding(horizontal = 4.dp)
+                                .fillMaxWidth(0.6f) // Ограничиваем ширину для компактности
+                                .height(4.dp)
+                                .background(
+                                    color = MaterialTheme.colorScheme.surfaceVariant, // Серый фон для пустой части
+                                    shape = RoundedCornerShape(2.dp)
+                                )
                         ) {
-                            Surface(
-                                shape = MaterialTheme.shapes.small,
-                                color = if (isActive) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceVariant
-                                },
-                                modifier = Modifier.fillMaxSize()
-                            ) {}
+                            // Заполненная часть прогресс-бара
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth((safeCardIndex + 1).toFloat() / cards.size.toFloat())
+                                    .fillMaxHeight()
+                                    .background(
+                                        color = MaterialTheme.colorScheme.primary, // Фиолетовый для заполненной части
+                                        shape = RoundedCornerShape(2.dp)
+                                    )
+                            )
                         }
+                        
+                        // Текст пагинации под прогресс-баром
+                        Text(
+                            text = "${safeCardIndex + 1} / ${cards.size}",
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontSize = 11.sp
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                    
+                    // Стрелка вправо (следующая карточка) - детский стиль
+                    Button(
+                        onClick = {
+                            if (!isAnimating && cards.isNotEmpty()) {
+                                isAnimating = true
+                                viewModel.nextCard()
+                                coroutineScope.launch {
+                                    delay(300)
+                                    isAnimating = false
+                                }
+                            }
+                        },
+                        enabled = cards.isNotEmpty(),
+                        modifier = Modifier.size(64.dp),
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
+                        ),
+                        contentPadding = PaddingValues(0.dp) // Убираем внутренние отступы
+                    ) {
+                        Icon(
+                            Icons.Default.ArrowForward,
+                            contentDescription = InterfaceStrings.getString("next_card", viewModel.interfaceLanguage.value),
+                            modifier = Modifier.size(56.dp), // Почти в размер кнопки (64dp - 8dp отступ)
+                            tint = if (cards.isNotEmpty()) 
+                                MaterialTheme.colorScheme.onPrimary
+                            else 
+                                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                        )
                     }
                 }
-                
-                // Подсказка о свайпе
-                Text(
-                    text = "◄ Свайп ►",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
             }
         }
     }

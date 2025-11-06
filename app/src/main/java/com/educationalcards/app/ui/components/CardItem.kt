@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.rememberAsyncImagePainter
 import coil.request.ImageRequest
 import com.educationalcards.app.data.CardModel
+import com.educationalcards.app.data.InterfaceStrings
 
 /**
  * Компонент для отображения одной карточки
@@ -34,6 +35,7 @@ import com.educationalcards.app.data.CardModel
 fun CardItem(
     card: CardModel,
     selectedLanguages: List<String>,
+    interfaceLanguage: String = "ru",
     onSpeakText: (String, String) -> Unit,
     onPlaySound: () -> Unit,
     modifier: Modifier = Modifier
@@ -83,7 +85,7 @@ fun CardItem(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.VolumeUp,
-                                contentDescription = "Звук животного",
+                                contentDescription = InterfaceStrings.getString("sound", interfaceLanguage),
                                 modifier = Modifier.size(32.dp),
                                 tint = Color.White
                             )

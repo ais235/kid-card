@@ -57,10 +57,20 @@ class CardViewModel(application: Application) : AndroidViewModel(application) {
     private val _isTtsReady = MutableStateFlow(false)
     val isTtsReady: StateFlow<Boolean> = _isTtsReady.asStateFlow()
     
+    // Состояния автокарусели
+    private val _isCarouselPlaying = MutableStateFlow(false)
+    val isCarouselPlaying: StateFlow<Boolean> = _isCarouselPlaying.asStateFlow()
+    
+    private val _selectedCarouselLanguages = MutableStateFlow<List<String>>(listOf("ru"))
+    val selectedCarouselLanguages: StateFlow<List<String>> = _selectedCarouselLanguages.asStateFlow()
+    
+    private var carouselJob: kotlinx.coroutines.Job? = null
+    
     init {
         loadSettings()
         loadAllCategories()
         initializeTTS()
+        loadCarouselSettings()
     }
     
     /**
@@ -74,6 +84,77 @@ class CardViewModel(application: Application) : AndroidViewModel(application) {
         
         val interfaceLang = prefs.getString("interface_language", "ru") ?: "ru"
         _interfaceLanguage.value = interfaceLang
+    }
+    
+    /**
+     * Загружает настройки карусели из SharedPreferences
+     */
+    private fun loadCarouselSettings() {
+        val savedCarouselLanguages = prefs.getStringSet("carousel_languages", null)
+        if (savedCarouselLanguages != null && savedCarouselLanguages.isNotEmpty()) {
+            _selectedCarouselLanguages.value = savedCarouselLanguages.toList()
+        } else {
+            // По умолчанию первый язык из selectedCardLanguages
+            // Если selectedCardLanguages еще не загружены, используем "ru"
+            val firstLang = if (_selectedCardLanguages.value.isNotEmpty()) {
+                _selectedCardLanguages.value.first()
+            } else {
+                "ru"
+            }
+            _selectedCarouselLanguages.value = listOf(firstLang)
+        }
+    }
+    
+    /**
+     * Сохраняет настройки карусели в SharedPreferences
+     */
+    fun saveCarouselSettings() {
+        prefs.edit()
+            .putStringSet("carousel_languages", _selectedCarouselLanguages.value.toSet())
+            .apply()
+    }
+    
+    /**
+     * Устанавливает языки для карусели
+     */
+    fun setCarouselLanguages(languages: List<String>) {
+        _selectedCarouselLanguages.value = languages
+        saveCarouselSettings()
+    }
+    
+    /**
+     * Переключает язык в карусели
+     */
+    fun toggleCarouselLanguage(languageCode: String) {
+        val current = _selectedCarouselLanguages.value.toMutableList()
+        val availableLanguages = _selectedCardLanguages.value
+        
+        if (!availableLanguages.contains(languageCode)) {
+            return // Нельзя выбрать язык, которого нет в selectedCardLanguages
+        }
+        
+        if (current.contains(languageCode)) {
+            // Удаляем язык (но минимум 1 должен остаться)
+            if (current.size > 1) {
+                current.remove(languageCode)
+            }
+        } else {
+            // Добавляем язык (максимум 3)
+            if (current.size < 3) {
+                current.add(languageCode)
+            }
+        }
+        
+        _selectedCarouselLanguages.value = current
+        saveCarouselSettings()
+    }
+    
+    /**
+     * Устанавливает язык интерфейса
+     */
+    fun setInterfaceLanguage(languageCode: String) {
+        _interfaceLanguage.value = languageCode
+        saveSettings()
     }
     
     /**
@@ -166,31 +247,147 @@ class CardViewModel(application: Application) : AndroidViewModel(application) {
     /**
      * Инициализирует TextToSpeech для озвучки слов
      */
-    private fun initializeTTS() {
+    fun initializeTTS() {
         textToSpeech = TextToSpeech(getApplication()) { status ->
             if (status == TextToSpeech.SUCCESS) {
                 val result = textToSpeech?.setLanguage(Locale("ru", "RU"))
-                _isTtsReady.value = result != TextToSpeech.LANG_MISSING_DATA && 
+                val isReady = result != TextToSpeech.LANG_MISSING_DATA && 
                             result != TextToSpeech.LANG_NOT_SUPPORTED
+                _isTtsReady.value = isReady
+                
+                // Если язык не поддерживается, пробуем установить английский как запасной
+                if (!isReady) {
+                    val fallbackResult = textToSpeech?.setLanguage(Locale.ENGLISH)
+                    _isTtsReady.value = fallbackResult != TextToSpeech.LANG_MISSING_DATA && 
+                                fallbackResult != TextToSpeech.LANG_NOT_SUPPORTED
+                }
+            } else {
+                _isTtsReady.value = false
+                android.util.Log.e("CardViewModel", "TTS initialization failed with status: $status")
             }
         }
+    }
+    
+    /**
+     * Проверяет, поддерживается ли язык на устройстве
+     * @param locale Locale для проверки
+     * @return true если язык поддерживается, false иначе
+     */
+    private fun isLanguageSupported(locale: Locale): Boolean {
+        return textToSpeech?.let { tts ->
+            val result = tts.isLanguageAvailable(locale)
+            result == TextToSpeech.LANG_AVAILABLE || 
+            result == TextToSpeech.LANG_COUNTRY_AVAILABLE ||
+            result == TextToSpeech.LANG_COUNTRY_VAR_AVAILABLE
+        } ?: false
+    }
+    
+    /**
+     * Находит поддерживаемый язык из списка приоритетов
+     * @param languageCode предпочитаемый код языка
+     * @return Locale поддерживаемого языка или null
+     */
+    private fun findSupportedLanguage(languageCode: String): Locale? {
+        val locale = getLocaleForLanguage(languageCode)
+        
+        // Проверяем предпочитаемый язык
+        if (isLanguageSupported(locale)) {
+            return locale
+        }
+        
+        // Пробуем варианты для того же языка (например, ru-RU, ru, потом en)
+        val fallbackLocales = when (languageCode) {
+            "ru" -> listOf(
+                Locale("ru", "RU"),
+                Locale("ru"),
+                Locale.ENGLISH,
+                Locale.getDefault()
+            )
+            "es", "es-MX" -> listOf(
+                Locale("es", "ES"),
+                Locale("es", "MX"),
+                Locale("es"),
+                Locale.ENGLISH,
+                Locale.getDefault()
+            )
+            else -> listOf(
+                locale,
+                Locale.ENGLISH,
+                Locale.getDefault()
+            )
+        }
+        
+        // Ищем первый поддерживаемый язык
+        for (fallbackLocale in fallbackLocales) {
+            if (isLanguageSupported(fallbackLocale)) {
+                android.util.Log.d("CardViewModel", "Using fallback language: ${fallbackLocale} for requested: $languageCode")
+                return fallbackLocale
+            }
+        }
+        
+        return null
     }
     
     /**
      * Произносит текст на указанном языке
      * @param text текст для озвучки
      * @param languageCode код языка ("ru", "en", "es", etc.)
+     * @param utteranceId уникальный ID для отслеживания завершения (опционально)
      */
-    fun speakText(text: String, languageCode: String) {
-        if (_isTtsReady.value && text.isNotEmpty()) {
-            val locale = getLocaleForLanguage(languageCode)
-            textToSpeech?.language = locale
-            textToSpeech?.speak(
+    fun speakText(text: String, languageCode: String, utteranceId: String? = null) {
+        if (text.isEmpty()) {
+            android.util.Log.w("CardViewModel", "speakText called with empty text")
+            return
+        }
+        
+        // Проверяем, что TTS инициализирован
+        if (textToSpeech == null) {
+            android.util.Log.e("CardViewModel", "TTS is null, reinitializing...")
+            initializeTTS()
+            // Ждем немного для инициализации (асинхронная операция)
+            return
+        }
+        
+        // Если TTS не готов, пробуем переинициализировать
+        if (!_isTtsReady.value) {
+            android.util.Log.w("CardViewModel", "TTS not ready, attempting to reinitialize...")
+            initializeTTS()
+        }
+        
+        try {
+            // Находим поддерживаемый язык
+            val supportedLocale = findSupportedLanguage(languageCode)
+            
+            if (supportedLocale == null) {
+                android.util.Log.e("CardViewModel", "No supported language found for $languageCode, text: $text")
+                return
+            }
+            
+            // Устанавливаем язык
+            val setLanguageResult = textToSpeech?.setLanguage(supportedLocale)
+            
+            if (setLanguageResult == TextToSpeech.LANG_MISSING_DATA || 
+                setLanguageResult == TextToSpeech.LANG_NOT_SUPPORTED) {
+                android.util.Log.w("CardViewModel", "Language $supportedLocale set failed, but trying anyway")
+                // Все равно пробуем произнести (может сработать)
+            }
+            
+            // Произносим текст
+            val finalUtteranceId = utteranceId ?: "tts_utterance_id_${System.currentTimeMillis()}"
+            val speakResult = textToSpeech?.speak(
                 text,
                 TextToSpeech.QUEUE_FLUSH,
                 null,
-                null
+                finalUtteranceId
             )
+            
+            if (speakResult == TextToSpeech.ERROR) {
+                android.util.Log.e("CardViewModel", "TTS speak failed for text: $text, language: $languageCode, locale: $supportedLocale")
+            } else {
+                android.util.Log.d("CardViewModel", "TTS speaking: $text (requested: $languageCode, using: $supportedLocale)")
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("CardViewModel", "Error in speakText: ${e.message}", e)
         }
     }
     
@@ -235,13 +432,6 @@ class CardViewModel(application: Application) : AndroidViewModel(application) {
         }
         
         _selectedCardLanguages.value = current
-    }
-    
-    /**
-     * Устанавливает язык интерфейса
-     */
-    fun setInterfaceLanguage(languageCode: String) {
-        _interfaceLanguage.value = languageCode
     }
     
     /**
@@ -316,10 +506,85 @@ class CardViewModel(application: Application) : AndroidViewModel(application) {
     }
     
     /**
+     * Запускает автокарусель
+     */
+    fun startCarousel() {
+        if (_isCarouselPlaying.value) {
+            return // Уже запущена
+        }
+        
+        if (_cards.value.isEmpty()) {
+            return // Нет карточек
+        }
+        
+        if (_selectedCarouselLanguages.value.isEmpty()) {
+            return // Нет выбранных языков
+        }
+        
+        _isCarouselPlaying.value = true
+        _currentCardIndex.value = 0
+        
+        carouselJob = viewModelScope.launch {
+            while (_isCarouselPlaying.value && _cards.value.isNotEmpty()) {
+                val currentCard = _cards.value.getOrNull(_currentCardIndex.value)
+                
+                if (currentCard != null) {
+                    // Озвучиваем карточку на всех выбранных языках
+                    for (languageCode in _selectedCarouselLanguages.value) {
+                        if (!_isCarouselPlaying.value) break // Остановка карусели
+                        
+                        val translation = currentCard.translations[languageCode]
+                        if (!translation.isNullOrEmpty()) {
+                            // Озвучиваем текст с уникальным ID
+                            val utteranceId = "carousel_${_currentCardIndex.value}_${languageCode}_${System.currentTimeMillis()}"
+                            speakText(translation, languageCode, utteranceId)
+                            
+                            // Ждем завершения озвучки (примерно 2-3 секунды на слово)
+                            // Используем более точную оценку времени
+                            val estimatedDuration = (translation.length * 150L).coerceAtLeast(1500L).coerceAtMost(5000L)
+                            kotlinx.coroutines.delay(estimatedDuration)
+                            
+                            // Дополнительная задержка между языками
+                            kotlinx.coroutines.delay(300)
+                        }
+                    }
+                    
+                    // Задержка перед переходом к следующей карточке
+                    kotlinx.coroutines.delay(800)
+                    
+                    // Переход к следующей карточке
+                    if (_isCarouselPlaying.value) {
+                        if (_currentCardIndex.value < _cards.value.size - 1) {
+                            _currentCardIndex.value++
+                        } else {
+                            // Дошли до конца - останавливаем карусель
+                            stopCarousel()
+                            break
+                        }
+                    }
+                } else {
+                    break
+                }
+            }
+        }
+    }
+    
+    /**
+     * Останавливает автокарусель
+     */
+    fun stopCarousel() {
+        _isCarouselPlaying.value = false
+        carouselJob?.cancel()
+        carouselJob = null
+        textToSpeech?.stop()
+    }
+    
+    /**
      * Очистка ресурсов при уничтожении ViewModel
      */
     override fun onCleared() {
         super.onCleared()
+        stopCarousel()
         textToSpeech?.stop()
         textToSpeech?.shutdown()
         mediaPlayer?.release()

@@ -1,6 +1,7 @@
 package com.educationalcards.app.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -13,11 +14,16 @@ import android.app.Activity
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.educationalcards.app.data.CategoryData
+import com.educationalcards.app.data.InterfaceStrings
 import com.educationalcards.app.viewmodel.CardViewModel
 
 /**
@@ -41,18 +47,18 @@ fun MainScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Развивающие карточки") },
+                title = { Text(InterfaceStrings.getString("app_name", interfaceLanguage)) },
                 actions = {
                     // Кнопка настроек (шестеренка)
                     IconButton(onClick = { navController.navigate("settings") }) {
-                        Icon(Icons.Default.Settings, contentDescription = "Настройки")
+                        Icon(Icons.Default.Settings, contentDescription = InterfaceStrings.getString("settings", interfaceLanguage))
                     }
                     // Кнопка выхода из приложения
                     val activity = LocalContext.current as? Activity
                     IconButton(onClick = { 
                         activity?.finishAffinity()
                     }) {
-                        Icon(Icons.Default.ExitToApp, contentDescription = "Выход")
+                        Icon(Icons.Default.ExitToApp, contentDescription = InterfaceStrings.getString("back", interfaceLanguage))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -123,20 +129,32 @@ fun CategoryCard(
             .aspectRatio(1f), // Квадратная карточка
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+        Box(
+            modifier = Modifier.fillMaxSize()
         ) {
             // Иконка категории
             AsyncImage(
                 model = "file:///android_asset/${category.icon}",
-                contentDescription = category.translations[interfaceLanguage],
+                contentDescription = category.translations[interfaceLanguage]
+                    ?: category.translations["ru"]
+                    ?: category.key,
+                modifier = Modifier.fillMaxSize()
+            )
+            
+            // Градиентный оверлей снизу для читаемости текста
+            Box(
                 modifier = Modifier
-                    .size(80.dp)
-                    .padding(bottom = 8.dp)
+                    .fillMaxWidth()
+                    .height(80.dp)
+                    .align(Alignment.BottomCenter)
+                    .background(
+                        brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.Black.copy(alpha = 0.7f)
+                            )
+                        )
+                    )
             )
             
             // Название категории на языке интерфейса
@@ -144,10 +162,16 @@ fun CategoryCard(
                 text = category.translations[interfaceLanguage]
                     ?: category.translations["ru"]
                     ?: category.key,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.Bold
+                ),
+                color = Color.White,
                 textAlign = TextAlign.Center,
                 maxLines = 2,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 12.dp, vertical = 16.dp)
             )
         }
     }

@@ -14,6 +14,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.educationalcards.app.ui.*
+import com.educationalcards.app.ui.theme.getBalooTypography
 import com.educationalcards.app.viewmodel.CardViewModel
 
 /**
@@ -25,7 +26,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         
         setContent {
-            MaterialTheme {
+            MaterialTheme(
+                typography = getBalooTypography()
+            ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -49,6 +52,22 @@ class MainActivity : ComponentActivity() {
                         // Экран настроек
                         composable("settings") {
                             SettingsScreen(
+                                viewModel = viewModel,
+                                navController = navController
+                            )
+                        }
+                        
+                        // Экран выбора языка интерфейса
+                        composable("settings/interface_language") {
+                            InterfaceLanguageScreen(
+                                viewModel = viewModel,
+                                navController = navController
+                            )
+                        }
+                        
+                        // Экран выбора языков для карточек
+                        composable("settings/card_languages") {
+                            CardLanguagesScreen(
                                 viewModel = viewModel,
                                 navController = navController
                             )

@@ -1,0 +1,160 @@
+package com.educationalcards.app.data
+
+/**
+ * Переводы строк интерфейса для разных языков
+ */
+object InterfaceStrings {
+    private val translations = mapOf(
+        "ru" to mapOf(
+            "app_name" to "Развивающие карточки",
+            "settings" to "Настройки",
+            "interface_language" to "Язык интерфейса",
+            "card_languages" to "Языки для карточек",
+            "select_interface_language" to "Выберите язык для элементов интерфейса",
+            "select_card_languages" to "Выберите 3 языка для озвучивания карточек",
+            "save" to "Сохранить",
+            "back" to "Назад",
+            "selected" to "Выбрано",
+            "of" to "из",
+            "play" to "Воспроизвести",
+            "stop" to "Остановить",
+            "speak" to "Озвучить",
+            "sound" to "Звук",
+            "go" to "Перейти",
+            "start_carousel" to "Запустить карусель",
+            "category" to "Категория",
+            "card" to "Карточка",
+            "cards_not_found" to "Карточки не найдены",
+            "speak_text" to "Озвучить",
+            "previous_card" to "Предыдущая карточка",
+            "next_card" to "Следующая карточка",
+            "carousel_settings" to "Настройки карусели",
+            "select_carousel_languages" to "Выберите языки для озвучки (от 1 до 3):",
+            "done" to "Готово",
+            "go_to" to "Перейти"
+        ),
+        "en" to mapOf(
+            "app_name" to "Educational Cards",
+            "settings" to "Settings",
+            "interface_language" to "Interface Language",
+            "card_languages" to "Card Languages",
+            "select_interface_language" to "Select language for interface elements",
+            "select_card_languages" to "Select 3 languages for card audio",
+            "save" to "Save",
+            "back" to "Back",
+            "selected" to "Selected",
+            "of" to "of",
+            "play" to "Play",
+            "stop" to "Stop",
+            "speak" to "Speak",
+            "sound" to "Sound",
+            "go" to "Go",
+            "start_carousel" to "Start carousel",
+            "category" to "Category",
+            "card" to "Card",
+            "cards_not_found" to "Cards not found",
+            "speak_text" to "Speak",
+            "previous_card" to "Previous card",
+            "next_card" to "Next card",
+            "carousel_settings" to "Carousel settings",
+            "select_carousel_languages" to "Select languages for audio (1 to 3):",
+            "done" to "Done",
+            "go_to" to "Go"
+        ),
+        "es" to mapOf(
+            "app_name" to "Tarjetas Educativas",
+            "settings" to "Configuración",
+            "interface_language" to "Idioma de Interfaz",
+            "card_languages" to "Idiomas para Tarjetas",
+            "select_interface_language" to "Selecciona el idioma para los elementos de la interfaz",
+            "select_card_languages" to "Selecciona 3 idiomas para el audio de las tarjetas",
+            "save" to "Guardar",
+            "back" to "Atrás",
+            "selected" to "Seleccionado",
+            "of" to "de",
+            "play" to "Reproducir",
+            "stop" to "Detener",
+            "speak" to "Hablar",
+            "sound" to "Sonido",
+            "go" to "Ir",
+            "start_carousel" to "Iniciar carrusel",
+            "category" to "Categoría",
+            "card" to "Tarjeta",
+            "cards_not_found" to "Tarjetas no encontradas",
+            "speak_text" to "Hablar",
+            "previous_card" to "Tarjeta anterior",
+            "next_card" to "Siguiente tarjeta",
+            "carousel_settings" to "Configuración del carrusel",
+            "select_carousel_languages" to "Selecciona idiomas para audio (1 a 3):",
+            "done" to "Hecho",
+            "go_to" to "Ir"
+        ),
+        "fr" to mapOf(
+            "app_name" to "Cartes Éducatives",
+            "settings" to "Paramètres",
+            "interface_language" to "Langue de l'Interface",
+            "card_languages" to "Langues des Cartes",
+            "select_interface_language" to "Sélectionnez la langue pour les éléments de l'interface",
+            "select_card_languages" to "Sélectionnez 3 langues pour l'audio des cartes",
+            "save" to "Enregistrer",
+            "back" to "Retour",
+            "selected" to "Sélectionné",
+            "of" to "sur",
+            "play" to "Lire",
+            "stop" to "Arrêter",
+            "speak" to "Parler",
+            "sound" to "Son",
+            "go" to "Aller",
+            "start_carousel" to "Démarrer le carrousel",
+            "category" to "Catégorie",
+            "card" to "Carte",
+            "cards_not_found" to "Cartes non trouvées",
+            "speak_text" to "Parler",
+            "previous_card" to "Carte précédente",
+            "next_card" to "Carte suivante",
+            "carousel_settings" to "Paramètres du carrousel",
+            "select_carousel_languages" to "Sélectionnez les langues pour l'audio (1 à 3):",
+            "done" to "Terminé",
+            "go_to" to "Aller"
+        ),
+        "de" to mapOf(
+            "app_name" to "Lernkarten",
+            "settings" to "Einstellungen",
+            "interface_language" to "Oberflächensprache",
+            "card_languages" to "Kartensprachen",
+            "select_interface_language" to "Wählen Sie die Sprache für Interface-Elemente",
+            "select_card_languages" to "Wählen Sie 3 Sprachen für Karten-Audio",
+            "save" to "Speichern",
+            "back" to "Zurück",
+            "selected" to "Ausgewählt",
+            "of" to "von",
+            "play" to "Abspielen",
+            "stop" to "Stoppen",
+            "speak" to "Sprechen",
+            "sound" to "Ton",
+            "go" to "Gehen",
+            "start_carousel" to "Karussell starten",
+            "category" to "Kategorie",
+            "card" to "Karte",
+            "cards_not_found" to "Karten nicht gefunden",
+            "speak_text" to "Sprechen",
+            "previous_card" to "Vorherige Karte",
+            "next_card" to "Nächste Karte",
+            "carousel_settings" to "Karussell-Einstellungen",
+            "select_carousel_languages" to "Wählen Sie Sprachen für Audio (1 bis 3):",
+            "done" to "Fertig",
+            "go_to" to "Gehen"
+        )
+    )
+    
+    /**
+     * Получить перевод строки по ключу и языку
+     */
+    fun getString(key: String, languageCode: String): String {
+        return translations[languageCode]?.get(key) 
+            ?: translations["ru"]?.get(key) 
+            ?: key
+    }
+    
+}
+
